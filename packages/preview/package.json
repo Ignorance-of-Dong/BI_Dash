@@ -1,0 +1,10 @@
+{
+  "name": "@factverse-bi/preview",
+  "version": "1.0.0",
+  "description": "FactVerse BI preview",
+  "main": "index.ts",
+  "license": "ISC",
+  "peerDependencies": {
+    "vue": "^3.4.19"
+  }
+}

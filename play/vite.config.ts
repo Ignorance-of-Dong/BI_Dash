@@ -15,6 +15,17 @@ import AutoImport from "unplugin-auto-import/vite";
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  build: {
+    target: "esnext", // 支持最新的 JavaScript 特性，包括 BigInt
+  },
+  optimizeDeps: {
+    esbuildOptions: {
+      target: "esnext", // 优化依赖项时也使用 esnext 目标
+      supported: {
+        bigint: true, // 明确支持 BigInt
+      },
+    },
+  },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

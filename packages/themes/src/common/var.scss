@@ -40,11 +40,12 @@ $colors: map.deep-merge(
 
 // Background
 $bg-color: () !default;
-$image: map.merge(
+$bg-color: map.merge(
   (
     'editor': #eeeeee,
     'compoment': #dddddd,
-  )
+  ),
+  $bg-color
 );
 
 // Image
