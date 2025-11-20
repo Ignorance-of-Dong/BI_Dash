@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-09-30 15:29:27
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-10-15 16:51:59
+ * @LastEditTime: 2025-11-20 11:55:00
  * @Description: 
 -->
 <template>
@@ -61,95 +61,188 @@
 import { FullScreen, ZoomOut, ZoomIn } from "@element-plus/icons-vue";
 import { useEditorDataStore } from "@factverse-bi/store/editor";
 import { ref, onMounted, onUnmounted, nextTick, toRef } from "vue";
-import { changeComponentsSizeWithScaleUtil } from "@factverse-bi/utils/editor/componentScaleAdapter";
-
-const { changeSizeWithScale, changeSizeWithScaleAdaptor } =
-  changeComponentsSizeWithScaleUtil();
+import { clone } from "ramda";
+import type { Ref } from "vue";
+import type {
+  CanvasStyleData,
+  ComponentData,
+  EditMode,
+} from "@factverse-bi/store/editor/type";
 
 import { useEmitt, useNamespace } from "@factverse-bi/hooks";
+import { SCALE_CONSTANTS, TOOLBAR_EVENTS } from "./type";
 
 const ns = useNamespace("editor-toolbar");
 
+// ==================== Store 和响应式数据 ====================
 const editorDataStore = useEditorDataStore();
-const canvasStyleData = toRef(editorDataStore, "canvasStyleData");
-const editMode = toRef(editorDataStore, "editMode");
-const scale = ref(60);
-const scaleChangeReady = ref(true);
-const t = (a) => a;
-const handleScaleChange = () => {
+const canvasStyleData: Ref<CanvasStyleData> = toRef(
+  editorDataStore,
+  "canvasStyleData"
+);
+const editMode: Ref<EditMode> = toRef(editorDataStore, "editMode");
+const scale = ref<number>(SCALE_CONSTANTS.DEFAULT_SCALE);
+const scaleChangeReady = ref<boolean>(true);
+
+/**
+ * 国际化翻译函数（临时实现）
+ * @param key - 翻译键
+ * @returns 翻译后的文本
+ */
+const t = (key: string): string => key;
+
+// ==================== 缩放相关函数 ====================
+
+/**
+ * 根据缩放值改变组件大小
+ * @param scaleValue - 新的缩放值
+ */
+const changeComponentsSizeWithScale = (scaleValue: number): void => {
+  const componentDataCopy: ComponentData[] = clone(
+    editorDataStore.componentData
+  );
+  editorDataStore.setComponentData(componentDataCopy);
+
+  // 更新画布数组后，需要重新设置当前组件，否则在改变比例后，直接拖动圆点改变组件大小不会生效
+  const currentIndex = editorDataStore.curComponentIndex;
+  if (
+    currentIndex !== null &&
+    currentIndex >= 0 &&
+    currentIndex < editorDataStore.componentData.length
+  ) {
+    editorDataStore.setCurComponent({
+      component: editorDataStore.componentData[currentIndex],
+      index: currentIndex,
+    });
+  }
+
+  // 分开保存初始化宽高比例
+  editorDataStore.setCanvasStyle({
+    ...canvasStyleData.value,
+    scaleWidth: scaleValue,
+    scaleHeight: scaleValue,
+    scale: scaleValue,
+  });
+};
+
+/**
+ * 处理缩放变化（带防抖）
+ */
+const handleScaleChange = (): void => {
   if (scaleChangeReady.value) {
     scaleChangeReady.value = false;
     setTimeout(() => {
       // 画布比例设一个最小值，不能为 0
-      scale.value = ~~scale.value || 10;
-      scale.value = scale.value < 10 ? 10 : scale.value;
-      scale.value = scale.value > 200 ? 200 : scale.value;
-      changeSizeWithScale(scale.value);
-      changeSizeWithScaleAdaptor(scale.value);
+      scale.value = ~~scale.value || SCALE_CONSTANTS.MIN_SCALE;
+      scale.value = Math.max(
+        SCALE_CONSTANTS.MIN_SCALE,
+        Math.min(SCALE_CONSTANTS.MAX_SCALE, scale.value)
+      );
+      changeComponentsSizeWithScale(scale.value);
       scaleChangeReady.value = true;
-    }, 150);
+    }, SCALE_CONSTANTS.SCALE_CHANGE_DEBOUNCE);
   }
 };
 
-const scaleDecrease = (speed = 1) => {
-  if (scale.value > 10) {
+/**
+ * 减小缩放
+ * @param speed - 缩放步长，默认为 1
+ */
+const scaleDecrease = (
+  speed: number = SCALE_CONSTANTS.NORMAL_SCALE_STEP
+): void => {
+  if (scale.value > SCALE_CONSTANTS.MIN_SCALE) {
     scale.value = scale.value - speed;
     handleScaleChange();
   }
 };
 
-const scaleIncrease = (speed = 1) => {
-  if (scale.value < 200) {
+/**
+ * 增大缩放
+ * @param speed - 缩放步长，默认为 1
+ */
+const scaleIncrease = (
+  speed: number = SCALE_CONSTANTS.NORMAL_SCALE_STEP
+): void => {
+  if (scale.value < SCALE_CONSTANTS.MAX_SCALE) {
     scale.value = scale.value + speed;
     handleScaleChange();
   }
 };
 
-const reposition = () => {
-  useEmitt().emitter.emit("initScroll");
+/**
+ * 重新定位画布到中心位置
+ */
+const reposition = (): void => {
+  useEmitt().emitter.emit(TOOLBAR_EVENTS.INIT_SCROLL);
 };
 
-const handleMouseWheel = (e) => {
+// ==================== 鼠标滚轮事件处理 ====================
+
+/**
+ * 处理鼠标滚轮事件（Ctrl + 滚轮缩放）
+ * @param e - 滚轮事件
+ */
+const handleMouseWheel = (e: WheelEvent): void => {
+  // 预览模式下或同时有水平和垂直滚动时不处理
   if (
     editMode.value === "preview" ||
     (Math.abs(e.deltaX) !== 0 && Math.abs(e.deltaY) !== 0)
   ) {
     return;
   }
+
+  // Ctrl + 滚轮进行缩放
   if (e.ctrlKey) {
     if (e.deltaY > 0) {
-      //向内 缩小
-      scaleDecrease(3);
+      // 向内滚动 - 缩小
+      scaleDecrease(SCALE_CONSTANTS.FAST_SCALE_STEP);
       e.stopPropagation();
       e.preventDefault();
-    }
-    if (e.deltaY < 0) {
-      //向外 放大
-      scaleIncrease(3);
+    } else if (e.deltaY < 0) {
+      // 向外滚动 - 放大
+      scaleIncrease(SCALE_CONSTANTS.FAST_SCALE_STEP);
       e.stopPropagation();
       e.preventDefault();
     }
   }
 };
 
+// ==================== 生命周期钩子 ====================
+
+/**
+ * 组件挂载后的初始化操作
+ */
 onMounted(() => {
+  // 监听鼠标滚轮事件
   window.addEventListener("wheel", handleMouseWheel, { passive: false });
+
+  // 延迟初始化缩放值
   setTimeout(() => {
     scale.value = canvasStyleData.value.scale;
     nextTick(() => {
-      useEmitt().emitter.emit("initScroll");
+      useEmitt().emitter.emit(TOOLBAR_EVENTS.INIT_SCROLL);
     });
-  }, 1000);
+  }, SCALE_CONSTANTS.INIT_DELAY);
+
+  // 注册画布滚动还原事件监听
   useEmitt({
-    name: "canvasScrollRestore",
-    callback: function () {
+    name: TOOLBAR_EVENTS.CANVAS_SCROLL_RESTORE,
+    callback: (): void => {
       // 用于全屏后还原编辑状态大小
-      changeSizeWithScale(scale.value);
+      changeComponentsSizeWithScale(scale.value);
     },
   });
 });
 
+/**
+ * 组件卸载前的清理操作
+ */
 onUnmounted(() => {
   window.removeEventListener("wheel", handleMouseWheel);
+});
+
+defineExpose({
+  changeComponentsSizeWithScale,
 });
 </script>

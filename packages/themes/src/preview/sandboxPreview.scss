@@ -1,7 +1,7 @@
 @use "../mixins/mixins" as *;
 
 @include b(sandbox-preview) {
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
   width: 100vw;
@@ -9,6 +9,9 @@
   background-color: #fff;
   z-index: 99999;
   overflow: hidden;
+  background-repeat: no-repeat;
+  background-size: 100% auto; // 以宽度为基础，保持比例缩放
+  background-position: center center; // 上下左右居中
 
   @include e(area-item) {
     position: absolute;

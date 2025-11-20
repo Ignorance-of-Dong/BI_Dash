@@ -1,9 +1,16 @@
+/*
+ * @Date: 2025-10-14 17:58:13
+ * @LastEditTime: 2025-11-18 18:18:37
+ * @Description:
+ */
+
+import { BASE_STYLE } from "@factverse-bi/constants/editor/index";
 export const componentList = [
   {
-    component: "TestRect",
-    name: "Rect",
-    label: "Rect",
-    innerType: "Rect",
+    component: "image",
+    name: "image",
+    label: "image",
+    innerType: "image",
     editing: false,
     canvasActive: false,
     icon: "icon-video",
@@ -14,7 +21,11 @@ export const componentList = [
     style: {
       width: 600,
       height: 300,
+      ...BASE_STYLE,
     },
-    matrixStyle: {},
+    config: {
+      imageUrl: "",
+      adaptation: "adaptation",
+    },
   },
 ];

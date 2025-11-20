@@ -5,22 +5,23 @@
  */
 
 import { ref } from "vue";
-import type { ResizePointPosition, CanvasComponentStyle } from "../types";
-import { adjustCanvasWidth, adjustComponentPosition } from "./canvasLayoutManager";
+import {
+  adjustCanvasWidth,
+  adjustComponentPosition,
+} from "./canvasLayoutManager";
 import { clone } from "ramda";
-
-/** 点坐标接口 */
-interface Point {
-  x: number;
-  y: number;
-}
-
-/** 调整点信息接口 */
-interface PointInfo {
-  center: Point;
-  curPoint: Point;
-  symmetricPoint: Point;
-}
+import type {
+  ComponentData,
+  ComponentStyle as CanvasComponentStyle,
+  CanvasItem as CanvasData,
+} from "@factverse-bi/store/editor/type";
+import type {
+  Point,
+  PointInfo,
+  EditorMode,
+  ResizePointPosition,
+  Rect,
+} from "./typescript";
 
 /** 计算函数映射 */
 const calcFunctions: Record<ResizePointPosition, Function> = {
@@ -41,12 +42,12 @@ function calculateLeftTop(
   componentStyle: CanvasComponentStyle,
   mousePosition: Point,
   resizePointInfo: PointInfo,
-  canvasClientRect: any,
-  editorMode: string,
-  currentCanvasData: any,
-  originalCanvasData: any,
+  _canvasClientRect: Rect,
+  editorMode: EditorMode,
+  currentCanvasData: CanvasData,
+  originalCanvasData: CanvasData,
   targetComponentId: string
-) {
+): void {
   const { symmetricPoint } = resizePointInfo;
 
   // 直接计算新的宽高（不考虑旋转）
@@ -73,7 +74,10 @@ function calculateLeftTop(
     resultHeight = 50;
     resultTop = componentStyle.top || 0;
   }
-  let isChangeComponentStyle: any = true;
+  let isChangeComponentStyle:
+    | { resultTop: number; resultHeight: number }
+    | { resultHeight: number }
+    | true = true;
   if (editorMode == "sandbox") {
     isChangeComponentStyle = adjustComponentPosition(
       componentStyle,
@@ -82,13 +86,22 @@ function calculateLeftTop(
       "leftTop",
       {
         resultTop: resultTop,
+        resultHeight: resultHeight,
         originalCanvasData: originalCanvasData,
       }
     );
-    if (isChangeComponentStyle?.resultTop) {
+    if (
+      isChangeComponentStyle &&
+      typeof isChangeComponentStyle === "object" &&
+      "resultTop" in isChangeComponentStyle
+    ) {
       resultTop = isChangeComponentStyle.resultTop;
     }
-    if (isChangeComponentStyle?.resultHeight) {
+    if (
+      isChangeComponentStyle &&
+      typeof isChangeComponentStyle === "object" &&
+      "resultHeight" in isChangeComponentStyle
+    ) {
       resultHeight = isChangeComponentStyle.resultHeight;
     }
   }
@@ -109,12 +122,12 @@ function calculateRightTop(
   componentStyle: CanvasComponentStyle,
   mousePosition: Point,
   resizePointInfo: PointInfo,
-  canvasClientRect: any,
-  editorMode: string,
-  currentCanvasData: any,
-  originalCanvasData: any,
+  canvasClientRect: Rect,
+  editorMode: EditorMode,
+  currentCanvasData: CanvasData,
+  originalCanvasData: CanvasData,
   targetComponentId: string
-) {
+): void {
   const { symmetricPoint } = resizePointInfo;
 
   const newWidth = mousePosition.x - symmetricPoint.x;
@@ -124,9 +137,6 @@ function calculateRightTop(
   let resultHeight = Math.round(newHeight);
   let resultLeft = Math.round(symmetricPoint.x);
   let resultTop = Math.round(symmetricPoint.y - newHeight);
-
-  const topSpace = resultTop < 0 ? 0 : resultTop;
-  const bottomSpace = canvasClientRect.height - resultTop - resultHeight;
 
   // 正确
   if (
@@ -145,7 +155,10 @@ function calculateRightTop(
     resultTop = componentStyle.top || 0;
   }
 
-  let isChangeComponentStyle: any = true;
+  let isChangeComponentStyle:
+    | { resultTop: number; resultHeight: number }
+    | { resultHeight: number }
+    | true = true;
   if (editorMode == "sandbox") {
     isChangeComponentStyle = adjustComponentPosition(
       componentStyle,
@@ -154,13 +167,22 @@ function calculateRightTop(
       "rightTop",
       {
         resultTop: resultTop,
+        resultHeight: resultHeight,
         originalCanvasData: originalCanvasData,
       }
     );
-    if (isChangeComponentStyle?.resultTop) {
+    if (
+      isChangeComponentStyle &&
+      typeof isChangeComponentStyle === "object" &&
+      "resultTop" in isChangeComponentStyle
+    ) {
       resultTop = isChangeComponentStyle.resultTop;
     }
-    if (isChangeComponentStyle?.resultHeight) {
+    if (
+      isChangeComponentStyle &&
+      typeof isChangeComponentStyle === "object" &&
+      "resultHeight" in isChangeComponentStyle
+    ) {
       resultHeight = isChangeComponentStyle.resultHeight;
     }
   }
@@ -180,12 +202,12 @@ function calculateRightBottom(
   componentStyle: CanvasComponentStyle,
   mousePosition: Point,
   resizePointInfo: PointInfo,
-  canvasClientRect: any,
-  editorMode: string,
-  currentCanvasData: any,
-  originalCanvasData: any,
+  canvasClientRect: Rect,
+  editorMode: EditorMode,
+  currentCanvasData: CanvasData,
+  originalCanvasData: CanvasData,
   targetComponentId: string
-) {
+): void {
   const { symmetricPoint } = resizePointInfo;
 
   const newWidth = mousePosition.x - symmetricPoint.x;
@@ -214,7 +236,10 @@ function calculateRightBottom(
     resultTop = componentStyle.top || 0;
   }
 
-  let isChangeComponentStyle: any = true;
+  let isChangeComponentStyle:
+    | { resultTop: number; resultHeight: number }
+    | { resultHeight: number }
+    | true = true;
   if (editorMode == "sandbox") {
     isChangeComponentStyle = adjustComponentPosition(
       componentStyle,
@@ -227,10 +252,18 @@ function calculateRightBottom(
         resultTop: resultTop,
       }
     );
-    if (isChangeComponentStyle?.resultTop) {
+    if (
+      isChangeComponentStyle &&
+      typeof isChangeComponentStyle === "object" &&
+      "resultTop" in isChangeComponentStyle
+    ) {
       resultTop = isChangeComponentStyle.resultTop;
     }
-    if (isChangeComponentStyle?.resultHeight) {
+    if (
+      isChangeComponentStyle &&
+      typeof isChangeComponentStyle === "object" &&
+      "resultHeight" in isChangeComponentStyle
+    ) {
       resultHeight = isChangeComponentStyle.resultHeight;
     }
   }
@@ -250,12 +283,12 @@ function calculateLeftBottom(
   componentStyle: CanvasComponentStyle,
   mousePosition: Point,
   resizePointInfo: PointInfo,
-  canvasClientRect: any,
-  editorMode: string,
-  currentCanvasData: any,
-  originalCanvasData: any,
+  canvasClientRect: Rect,
+  editorMode: EditorMode,
+  currentCanvasData: CanvasData,
+  originalCanvasData: CanvasData,
   targetComponentId: string
-) {
+): void {
   const { symmetricPoint } = resizePointInfo;
 
   const newWidth = symmetricPoint.x - mousePosition.x;
@@ -281,7 +314,10 @@ function calculateLeftBottom(
     resultHeight = 50;
     resultTop = componentStyle.top || 0;
   }
-  let isChangeComponentStyle: any = true;
+  let isChangeComponentStyle:
+    | { resultTop: number; resultHeight: number }
+    | { resultHeight: number }
+    | true = true;
   if (editorMode == "sandbox") {
     isChangeComponentStyle = adjustComponentPosition(
       componentStyle,
@@ -294,10 +330,18 @@ function calculateLeftBottom(
         resultTop: resultTop,
       }
     );
-    if (isChangeComponentStyle?.resultTop) {
+    if (
+      isChangeComponentStyle &&
+      typeof isChangeComponentStyle === "object" &&
+      "resultTop" in isChangeComponentStyle
+    ) {
       resultTop = isChangeComponentStyle.resultTop;
     }
-    if (isChangeComponentStyle?.resultHeight) {
+    if (
+      isChangeComponentStyle &&
+      typeof isChangeComponentStyle === "object" &&
+      "resultHeight" in isChangeComponentStyle
+    ) {
       resultHeight = isChangeComponentStyle.resultHeight;
     }
   }
@@ -316,12 +360,12 @@ function calculateTop(
   componentStyle: CanvasComponentStyle,
   mousePosition: Point,
   resizePointInfo: PointInfo,
-  canvasClientRect: any,
-  editorMode: string,
-  currentCanvasData: any,
-  originalCanvasData: any,
+  canvasClientRect: Rect,
+  editorMode: EditorMode,
+  currentCanvasData: CanvasData,
+  originalCanvasData: CanvasData,
   targetComponentId: string
-) {
+): void {
   const { symmetricPoint, center } = resizePointInfo;
 
   // 计算新高度
@@ -341,7 +385,10 @@ function calculateTop(
     resultHeight = 50;
     resultTop = componentStyle.top || 0;
   }
-  let isChangeComponentStyle: any = true;
+  let isChangeComponentStyle:
+    | { resultTop: number; resultHeight: number }
+    | { resultHeight: number }
+    | true = true;
   if (editorMode == "sandbox") {
     isChangeComponentStyle = adjustComponentPosition(
       componentStyle,
@@ -350,6 +397,7 @@ function calculateTop(
       "top",
       {
         resultTop: resultTop,
+        resultHeight: resultHeight,
         originalCanvasData: originalCanvasData,
       }
     );
@@ -368,12 +416,12 @@ function calculateRight(
   componentStyle: CanvasComponentStyle,
   mousePosition: Point,
   resizePointInfo: PointInfo,
-  canvasClientRect: any,
-  editorMode: string,
-  currentCanvasData: any,
-  originalCanvasData: any,
+  canvasClientRect: Rect,
+  editorMode: EditorMode,
+  currentCanvasData: CanvasData,
+  originalCanvasData: CanvasData,
   targetComponentId: string
-) {
+): void {
   const { symmetricPoint, center } = resizePointInfo;
   const originStyle = clone(componentStyle);
   // 计算新宽度
@@ -384,15 +432,21 @@ function calculateRight(
   let resultLeft = ref(Math.round(symmetricPoint.x));
   let resultTop = Math.round(center.y - height / 2);
 
-  let isPass: any = true;
+  let isPass:
+    | { width: number }
+    | { left: number; width: number }
+    | { canvasMinWidth: number }
+    | { left: number }
+    | true
+    | void = true;
 
   if (editorMode == "sandbox") {
     isPass = adjustCanvasWidth(componentStyle, currentCanvasData, {
-      originStyle,
       newLeft: Math.round(symmetricPoint.x),
       newWidth: resultWidth,
       originalCanvasData: originalCanvasData,
       componentId: targetComponentId,
+      componentRightSpace: 0, // Assuming 0 as default, adjust if necessary
     });
   }
 
@@ -410,7 +464,7 @@ function calculateRight(
 
   if (resultWidth > 0) {
     if (editorMode == "sandbox") {
-      if (isPass && isPass.hasOwnProperty("width")) {
+      if (isPass && typeof isPass === "object" && "width" in isPass) {
         componentStyle.width = isPass.width;
       } else {
         componentStyle.width = resultWidth;
@@ -430,12 +484,12 @@ function calculateBottom(
   componentStyle: CanvasComponentStyle,
   mousePosition: Point,
   resizePointInfo: PointInfo,
-  canvasClientRect: any,
-  editorMode: string,
-  currentCanvasData: any,
-  originalCanvasData: any,
+  canvasClientRect: Rect,
+  editorMode: EditorMode,
+  currentCanvasData: CanvasData,
+  originalCanvasData: CanvasData,
   targetComponentId: string
-) {
+): void {
   const { symmetricPoint, center } = resizePointInfo;
 
   // 计算新高度
@@ -453,7 +507,10 @@ function calculateBottom(
     resultTop = componentStyle.top || 0;
   }
 
-  let isChangeComponentStyle: any = true;
+  let isChangeComponentStyle:
+    | { resultTop: number; resultHeight: number }
+    | { resultHeight: number }
+    | true = true;
   if (editorMode == "sandbox") {
     isChangeComponentStyle = adjustComponentPosition(
       componentStyle,
@@ -466,10 +523,18 @@ function calculateBottom(
         resultTop: resultTop,
       }
     );
-    if (isChangeComponentStyle?.resultTop) {
+    if (
+      isChangeComponentStyle &&
+      typeof isChangeComponentStyle === "object" &&
+      "resultTop" in isChangeComponentStyle
+    ) {
       resultTop = isChangeComponentStyle.resultTop;
     }
-    if (isChangeComponentStyle?.resultHeight) {
+    if (
+      isChangeComponentStyle &&
+      typeof isChangeComponentStyle === "object" &&
+      "resultHeight" in isChangeComponentStyle
+    ) {
       resultHeight = isChangeComponentStyle.resultHeight;
     }
   }
@@ -488,15 +553,13 @@ function calculateLeft(
   componentStyle: CanvasComponentStyle,
   mousePosition: Point,
   resizePointInfo: PointInfo,
-  canvasClientRect: any,
-  editorMode: string,
-  currentCanvasData: any,
-  originalCanvasData: any,
+  canvasClientRect: Rect,
+  editorMode: EditorMode,
+  currentCanvasData: CanvasData,
+  originalCanvasData: CanvasData,
   targetComponentId: string
-) {
+): void {
   const { symmetricPoint, center } = resizePointInfo;
-
-  const originStyle = clone(componentStyle);
 
   // 计算新宽度
   const newWidth = symmetricPoint.x - mousePosition.x;
@@ -507,20 +570,28 @@ function calculateLeft(
   let resultTop = Math.round(center.y - height / 2);
 
   const originComponent = originalCanvasData.components.find(
-    (item) => item.id === targetComponentId
+    (item: ComponentData) => item.id === targetComponentId
   );
+  if (!originComponent) return;
+
   const leftSpace = resultLeft < 0 ? 0 : resultLeft;
   const rightSpace =
     Math.round(originalCanvasData.width) -
     (Math.round(originComponent.style.left) || 0) -
     (Math.round(originComponent.style.width) || 0);
 
-  let isPass: any = true;
+  let isPass:
+    | { width: number }
+    | { left: number; width: number }
+    | { canvasMinWidth: number }
+    | { left: number }
+    | true
+    | void = true;
 
   if (editorMode == "sandbox") {
     isPass = adjustCanvasWidth(componentStyle, currentCanvasData, {
-      originStyle,
       newLeft: Math.round(mousePosition.x),
+      newWidth: resultWidth,
       originalCanvasData: originalCanvasData,
       componentId: targetComponentId,
       componentRightSpace: rightSpace,
@@ -539,24 +610,26 @@ function calculateLeft(
 
   if (resultWidth > 0 && isPass) {
     if (editorMode == "sandbox") {
-      const diffWidth =
-        originalCanvasData.width -
-        (isPass.canvasMinWidth || currentCanvasData.minWidth);
-      const isMinWidth = resultWidth <= 50;
-      if (isMinWidth) {
-        console.log("resultLeft", resultLeft);
-
-        componentStyle.left =
-          currentCanvasData.width - resultWidth - rightSpace;
-      } else if (isPass.hasOwnProperty("left")) {
-        componentStyle.left = isPass.left;
-      } else {
-        componentStyle.left = resultLeft - diffWidth;
-      }
-      if (isPass.hasOwnProperty("width")) {
-        componentStyle.width = isPass.width;
-      } else {
-        componentStyle.width = resultWidth;
+      if (isPass && typeof isPass === "object") {
+        const diffWidth =
+          originalCanvasData.width -
+          ("canvasMinWidth" in isPass
+            ? isPass.canvasMinWidth
+            : currentCanvasData.minWidth);
+        const isMinWidth = resultWidth <= 50;
+        if (isMinWidth) {
+          componentStyle.left =
+            currentCanvasData.width - resultWidth - rightSpace;
+        } else if ("left" in isPass) {
+          componentStyle.left = isPass.left;
+        } else {
+          componentStyle.left = resultLeft - diffWidth;
+        }
+        if ("width" in isPass) {
+          componentStyle.width = isPass.width;
+        } else {
+          componentStyle.width = resultWidth;
+        }
       }
     } else {
       componentStyle.left = resultLeft;
@@ -566,7 +639,6 @@ function calculateLeft(
   }
 }
 
-type EditorMode = "sandbox" | "dash";
 /**
  * 通过拖拽调整点来处理组件的尺寸调整和位置更新（不包含旋转和比例锁定逻辑）
  * @param canvasClientRect 画布客户端矩形区域

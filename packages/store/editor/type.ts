@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-11-07 18:13:48
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-10 18:48:29
+ * @LastEditTime: 2025-11-20 10:11:39
  * @Description:
  */
 
@@ -60,6 +60,7 @@ export interface ComponentData {
   type?: string;
   key?: string;
   componentId?: string;
+  index: number;
   [key: string]: any;
 }
 
@@ -145,7 +146,17 @@ export type SandboxCanvasStatus = "idle" | "update";
 export interface EditorMap {
   [key: string]: HTMLElement | null;
 }
-
+/**
+ * 沙盒画布表单类型
+ */
+export interface SandboxSheet {
+  id: string;
+  name: string;
+  isEdit: boolean;
+  backgroundUrl: String;
+  sandboxCanvas: SandboxCanvas;
+  sandboxCanvasStyle: SandboxCanvasStyle;
+}
 /**
  * Editor Store State 类型
  */
@@ -161,11 +172,17 @@ export interface EditorDataState {
   curComponentIndex: number | null;
   editorMap: EditorMap;
   isSpaceDown: boolean;
-  sandboxCanvasStyle: SandboxCanvasStyle;
   sandboxCanvasStatus: SandboxCanvasStatus;
-  sandboxCanvasSnapshot: SandboxCanvas[];
-  sandboxCanvasSnapshotIndex: number;
-  sandboxCanvas: SandboxCanvas;
+  sandboxCanvasSnapshot: {
+    [key: string]: Array<SandboxSheet>;
+  };
+  sandboxCanvasSnapshotIndex: {
+    [key: string]: number;
+  };
+  sandboxSheets: {
+    [key: string]: SandboxSheet;
+  };
+  curSheetId: string;
 }
 
 /**

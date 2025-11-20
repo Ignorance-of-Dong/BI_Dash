@@ -1,26 +1,56 @@
-/*
- * @Author: zhangzheng
- * @Date: 2025-10-31 16:01:07
- * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-10 18:54:43
- * @Description: 沙盒编辑器 Typings
- */
-
+import type { ExtractPropTypes, PropType } from "vue";
 import { buildProps } from "@factverse-bi/utils";
-import type { ExtractPropTypes } from "vue";
+
+// Defines the structure for a component's style properties
+export interface ComponentStyle {
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+  [key: string]: any; // Allow other style properties
+}
+
+// Defines the structure for a component item placed on the canvas
+export interface ComponentItem {
+  id: string;
+  component: string;
+  style: ComponentStyle;
+  [key: string]: any; // Allow other component properties
+}
+
+// Defines the structure for a single canvas area within a sheet
+export interface SandboxCanvas {
+  id: string;
+  width: number;
+  height: number;
+  left: number;
+  top: number;
+  borderRadius: number;
+  heightType: "auto" | "fixed";
+  floatPosition: "left" | "right" | "leftTop" | "none" | "bottom";
+  isPositionLeftScale: boolean;
+  components: ComponentItem[];
+}
+
+// Defines the structure for the component templates passed in as props
+export interface ComponentTemplate {
+  component: string;
+  style: Partial<ComponentStyle>;
+  [key: string]: any;
+}
 
 export const sandboxEditorProps = buildProps({
-  /**
-   * 画布 ID
-   */
-  canvasId: {
-    type: String,
-    default: "canvas-main",
-  },
   componentList: {
-    type: Array as any,
+    type: Array as PropType<ComponentTemplate[]>,
     default: () => [],
   },
 } as const);
+
+export const sandboxEditorEmits = {
+  componnetClick: (payload: {
+    component: ComponentItem | null;
+    index: number | null;
+  }) => true,
+};
 
 export type SandboxEditorProps = ExtractPropTypes<typeof sandboxEditorProps>;

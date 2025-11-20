@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-09-29 14:37:35
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-10 18:38:37
+ * @LastEditTime: 2025-11-20 11:56:02
  * @Description: 仪表板编辑器主组件 - 提供画布编辑、组件拖拽、标尺显示等核心功能
 -->
 <template>
@@ -85,7 +85,7 @@
         </el-scrollbar>
 
         <!-- 组件工具栏 -->
-        <FbEditorToolBar />
+        <FbEditorToolBar ref="editorToolBarRef" />
       </main>
     </el-container>
     <!-- <EditorPreview v-if="isPreviewMode" /> -->
@@ -120,7 +120,6 @@ import { useEditorDataStore } from "@factverse-bi/store/editor";
 // 工具函数导入
 import { shortcutKey } from "@factverse-bi/utils/editor/keyboardShortcuts";
 import { useEmitt } from "@factverse-bi/hooks";
-import { changeComponentSizeWithScale } from "@factverse-bi/utils/editor/componentScaleAdapter";
 
 // 类型导入
 import type {
@@ -137,6 +136,8 @@ import { clone } from "ramda";
 const ns = useNamespace("dashboard-editor");
 
 const editorDataStore = useEditorDataStore();
+
+const editorToolBarRef = ref();
 
 // 从主数据 Store 解构响应式数据
 const { componentData, canvasStyleData, editMode, editorMap, isSpaceDown } =
@@ -392,7 +393,7 @@ const handleComponentDrop = async (e: DragEvent): Promise<void> => {
     component.style.left = e.clientX - rectInfo.x;
     component.id = uuidv4();
     // 根据当前缩放比例调整组件大小
-    changeComponentSizeWithScale(component, canvasStyleData.value.scale);
+    // editorToolBarRef.changeComponentSizeWithScale(component, canvasStyleData.value.scale);
 
     // 添加组件到画布
     editorDataStore.addComponent({

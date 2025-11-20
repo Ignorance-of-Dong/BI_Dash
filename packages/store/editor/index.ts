@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-09-25 19:12:54
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-07 18:16:10
+ * @LastEditTime: 2025-11-18 17:53:42
  * @Description:
  */
 import { defineStore } from "pinia";
@@ -11,15 +11,18 @@ import type {
   EditorDataState,
   CanvasStyleData,
   ComponentData,
-  SandboxCanvas,
   SandboxCanvasStatus,
   AddSandboxComponentParams,
   DragStatus,
   SetCurComponentParams,
   AddComponentParams,
   SetShapeStyleParams,
-  CanvasItem,
+  SandboxSheet,
 } from "./type";
+import {
+  SANDBOX_CANVAS_STYLE,
+  SANDBOX_CONSTANTS,
+} from "@factverse-bi/constants/editor";
 
 export const useEditorDataStore = defineStore("editorData", {
   state: (): EditorDataState => {
@@ -49,122 +52,88 @@ export const useEditorDataStore = defineStore("editorData", {
       curComponentIndex: null,
       editorMap: {},
       isSpaceDown: false,
-      sandboxCanvasStyle: {
-        width: 1920,
-        height: 1080,
-        scale: 1,
-        widthScale: 1,
-        heightScale: 1,
-      },
       sandboxCanvasStatus: "idle",
-      sandboxCanvasSnapshot: [],
-      sandboxCanvasSnapshotIndex: -1,
-      sandboxCanvas: {
-        left: {
-          id: "left",
-          width: 400,
-          minWidth: 400,
-          height: 1080,
-          heightType: "auto",
-          top: 0,
-          left: 0,
-          layout: "vertical",
-          components: [],
-          componentGap: 10,
-          borderRadius: 10,
-          squeezing: ["leftTop"], // 将要挤压的画布
-          obstacle: ["bottom", "right"], // 障碍物
-          expansionDirection: "right",
-          floatPosition: "left",
-        },
-        leftTop: {
-          id: "leftTop",
-          width: 400,
-          minWidth: 400,
-          height: 100,
-          top: 0,
-          left: 400,
-          components: [],
-          isPositionLeftScale: true,
-          layout: "horizontal",
-          componentGap: 10,
-          borderRadius: 10,
-          squeezing: ["left"], // 允许 left 画布挤压 leftTop
-          obstacle: ["right"],
-          expansionDirection: "right",
-          floatPosition: "leftTop",
-        },
-        right: {
-          id: "right",
-          width: 400,
-          minWidth: 400,
-          height: 1080,
-          heightType: "auto",
-          top: 0,
-          left: 0,
-          components: [],
-          componentGap: 10,
-          layout: "vertical",
-          borderRadius: 10,
-          squeezing: [], // 允许所有画布挤压
-          obstacle: ["leftTop"],
-          expansionDirection: "left",
-          floatPosition: "right",
-        },
-        // bottom: {
-        //   id: "bottom",
-        //   width: 500,
-        //   minWidth: 400,
-        //   height: 100,
-        //   bottom: 10,
-        //   left: 1000,
-        //   aligin: "center",
-        //   components: [],
-        //   componentGap: 10,
-        //   layout: "horizontal",
-        //   scale: 100,
-        //   borderRadius: 10,
-        //   squeezing: [], // 不允许任何画布挤压（严格保护）
-        //   obstacle: ["leftTop"], // 只允许 leftTop 画布覆盖
-        //   expansionDirection: "right",
-        // },
+      sandboxCanvasSnapshot: {
+        sheet1: [],
+        sheet2: [],
       },
+      sandboxCanvasSnapshotIndex: {
+        sheet1: -1,
+        sheet2: -1,
+      },
+      sandboxSheets: {
+        sheet1: {
+          id: "sheet1",
+          name: "Sheet 1",
+          isEdit: false,
+          backgroundUrl:
+            "https://tx-1256006071.cos.ap-nanjing.myqcloud.com/Frame%2010305.png",
+          sandboxCanvas: clone(SANDBOX_CONSTANTS),
+          sandboxCanvasStyle: clone(SANDBOX_CANVAS_STYLE),
+        },
+        sheet2: {
+          id: "sheet2",
+          name: "Sheet 2",
+          isEdit: false,
+          backgroundUrl: "",
+          sandboxCanvas: clone(SANDBOX_CONSTANTS),
+          sandboxCanvasStyle: clone(SANDBOX_CANVAS_STYLE),
+        },
+      },
+      curSheetId: "sheet1",
     };
   },
   actions: {
+    deleteSandboxSheets(sheetId) {
+      delete this.sandboxSheets[sheetId];
+    },
+    addSandboxSheets(sheet) {
+      this.sandboxSheets[sheet.id] = sheet;
+    },
+    setCurSheetId(id: string): void {
+      this.curSheetId = id;
+    },
     recordSandboxSnapshot(): void {
       if (this.mode === "sandbox") {
-        const newSnapshot: SandboxCanvas = clone(this.sandboxCanvas);
-        this.sandboxCanvasSnapshot[++this.sandboxCanvasSnapshotIndex] =
-          newSnapshot;
+        const newSnapshot: SandboxSheet = clone(
+          this.sandboxSheets[this.curSheetId]
+        );
+        this.sandboxCanvasSnapshot[this.curSheetId][
+          ++this.sandboxCanvasSnapshotIndex[this.curSheetId]
+        ] = newSnapshot;
         if (
-          this.sandboxCanvasSnapshotIndex <
-          this.sandboxCanvasSnapshot.length - 1
+          this.sandboxCanvasSnapshotIndex[this.curSheetId] <
+          this.sandboxCanvasSnapshot[this.curSheetId].length - 1
         ) {
-          this.sandboxCanvasSnapshot = this.sandboxCanvasSnapshot.slice(
-            0,
-            this.sandboxCanvasSnapshotIndex + 1
-          );
+          this.sandboxCanvasSnapshot[this.curSheetId] =
+            this.sandboxCanvasSnapshot[this.curSheetId].slice(
+              0,
+              this.sandboxCanvasSnapshotIndex[this.curSheetId] + 1
+            );
         }
       }
     },
 
     undoSandboxSnapshot(): void {
-      if (this.sandboxCanvasSnapshotIndex > 0) {
-        this.sandboxCanvasSnapshotIndex--;
-        this.sandboxCanvas =
-          this.sandboxCanvasSnapshot[this.sandboxCanvasSnapshotIndex];
+      if (this.sandboxCanvasSnapshotIndex[this.curSheetId] > 0) {
+        this.sandboxCanvasSnapshotIndex[this.curSheetId]--;
+        this.sandboxSheets[this.curSheetId] =
+          this.sandboxCanvasSnapshot[this.curSheetId][
+            this.sandboxCanvasSnapshotIndex[this.curSheetId]
+          ];
       }
     },
 
     redoSandboxSnapshot(): void {
       if (
-        this.sandboxCanvasSnapshotIndex <
-        this.sandboxCanvasSnapshot.length - 1
+        this.sandboxCanvasSnapshotIndex[this.curSheetId] <
+        this.sandboxCanvasSnapshot[this.curSheetId].length - 1
       ) {
-        this.sandboxCanvasSnapshotIndex++;
-        this.sandboxCanvas =
-          this.sandboxCanvasSnapshot[this.sandboxCanvasSnapshotIndex];
+        this.sandboxCanvasSnapshotIndex[this.curSheetId]++;
+        this.sandboxSheets[this.curSheetId] =
+          this.sandboxCanvasSnapshot[this.curSheetId][
+            this.sandboxCanvasSnapshotIndex[this.curSheetId]
+          ];
       }
     },
 
@@ -176,7 +145,9 @@ export const useEditorDataStore = defineStore("editorData", {
       component,
       canvasId,
     }: AddSandboxComponentParams): void {
-      this.sandboxCanvas[canvasId].components.push(component);
+      this.sandboxSheets[this.curSheetId].sandboxCanvas[
+        canvasId
+      ].components.push(component);
     },
 
     setDragStatus(status: DragStatus = "idle", canvasId?: string): void {
@@ -193,15 +164,16 @@ export const useEditorDataStore = defineStore("editorData", {
     },
 
     setContainerScale(value: number): void {
-      this.sandboxCanvasStyle.scale = value;
+      this.sandboxSheets[this.curSheetId].sandboxCanvasStyle.scale = value;
     },
 
     setContainerHeightScale(value: number): void {
-      this.sandboxCanvasStyle.heightScale = value;
+      this.sandboxSheets[this.curSheetId].sandboxCanvasStyle.heightScale =
+        value;
     },
 
     setContainerWidthScale(value: number): void {
-      this.sandboxCanvasStyle.widthScale = value;
+      this.sandboxSheets[this.curSheetId].sandboxCanvasStyle.widthScale = value;
     },
 
     setComponentData(componentData: ComponentData[] = []): void {
@@ -230,7 +202,6 @@ export const useEditorDataStore = defineStore("editorData", {
         targetData.push(component);
       }
     },
-
     setShapeStyle({
       top,
       left,
@@ -246,6 +217,24 @@ export const useEditorDataStore = defineStore("editorData", {
       if (height) this.curComponent.style.height = height;
       if (rotate) this.curComponent.style.rotate = rotate;
       if (transition) this.curComponent.style.transition = transition;
+    },
+
+    getType(type) {
+      const typeSplit = type.split(":");
+      return {
+        fieldsType: typeSplit[0],
+        key: typeSplit[1],
+      };
+    },
+    updateShapeStyle(type, value) {
+      if (!this.curComponent) return;
+      const { fieldsType, key } = this.getType(type);
+      if (this.curComponent[fieldsType][key]) {
+        this.curComponent[fieldsType][key] = value;
+      } else {
+        this.curComponent[fieldsType][key] = value;
+      }
+      console.log(this.curComponent[fieldsType]);
     },
   },
 });

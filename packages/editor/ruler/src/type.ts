@@ -7,14 +7,14 @@
  */
 
 import { buildProps } from "@factverse-bi/utils";
-import type { ExtractPropTypes } from "vue";
+import type { ExtractPropTypes, PropType } from "vue";
 
 export const editorRulerProps = buildProps({
   /**
    * 标尺 Value
    */
   tickLabelFormatter: {
-    type: Function,
+    type: Function as PropType<(value: number) => string>,
     default: (value: number) => value.toString(),
   },
   size: {
@@ -22,7 +22,7 @@ export const editorRulerProps = buildProps({
     default: 300,
   },
   direction: {
-    type: String,
+    type: String as PropType<RulerDirection>,
     default: "horizontal",
   },
 } as const);
@@ -41,22 +41,10 @@ export interface TickMark {
   isLong: boolean;
 }
 
-/** 标尺组件属性接口 */
-export interface RulerProps {
-  /** 刻度标签格式化函数 */
-  tickLabelFormatter?: (value: number) => string;
-  /** 标尺尺寸 */
-  size?: number;
-  /** 标尺方向 */
-  direction?: RulerDirection;
-}
-
-/** 组件样式接口 */
-export interface ComponentStyle {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
+/** 滚动事件负载类型 */
+export interface ScrollEventPayload {
+  scrollLeft: number;
+  scrollTop: number;
 }
 
 /** 标尺常量 */

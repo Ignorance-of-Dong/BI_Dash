@@ -1,19 +1,26 @@
 /*
  * @Author: zhangzheng
- * @Date: 2025-11-07 17:32:23
- * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-07 18:34:02
- * @Description:
- */
-import { useEditorDataStore } from "@factverse-bi/store";
-
-/*
- * @Author: zhangzheng
  * @Date: 2025-10-22 17:22:01
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-06 18:02:42
+ * @LastEditTime: 2025-11-20 11:26:18
  * @Description: 组件位置校正和重叠检测工具函数
  */
+
+import { useEditorDataStore } from "@factverse-bi/store";
+// ==================== 类型定义 ====================
+
+import type {
+  ComponentData,
+  ComponentStyle,
+  CanvasItem as CanvasData,
+  ObstacleDirection,
+} from "@factverse-bi/store/editor/type";
+import type {
+  Rect,
+  AdjustCanvasWidthOtherData,
+  AdjustComponentPositionOtherData,
+  RemainingAraeStyle,
+} from "./typescript";
 
 // ==================== 常量定义 ====================
 
@@ -31,10 +38,7 @@ const OVERLAP_DETECTION_RATIO = {
  * @param rect2 第二个矩形 { left, top, width, height }
  * @returns 是否重叠
  */
-const isRectangleOverlap = (
-  rect1: { left: number; top: number; width: number; height: number },
-  rect2: { left: number; top: number; width: number; height: number }
-): boolean => {
+const isRectangleOverlap = (rect1: Rect, rect2: Rect): boolean => {
   const rect1Right = rect1.left + rect1.width;
   const rect1Bottom = rect1.top + rect1.height;
   const rect2Right = rect2.left + rect2.width;
@@ -54,10 +58,7 @@ const isRectangleOverlap = (
  * @param existingRect 现有组件矩形
  * @returns 是否与核心区域重叠
  */
-const isCoreAreaOverlap = (
-  newRect: { left: number; top: number; width: number; height: number },
-  existingRect: { left: number; top: number; width: number; height: number }
-): boolean => {
+const isCoreAreaOverlap = (newRect: Rect, existingRect: Rect): boolean => {
   // 计算现有组件的核心区域
   const coreLeft =
     existingRect.left + existingRect.width * OVERLAP_DETECTION_RATIO.START;
@@ -80,27 +81,14 @@ const isCoreAreaOverlap = (
   return isRectangleOverlap(newRect, coreRect);
 };
 
-// ==================== 类型定义 ====================
 
-/** 组件样式接口 */
-interface ComponentStyle {
-  top: number;
-  left: number;
-  width: number;
-  height: number;
-}
-
-/** 组件接口 */
-interface Component {
-  id: string;
-  style: ComponentStyle;
-}
 
 export const correctionComponentPosition = (
-  component: any,
-  rectInfo: any,
-  canvasData?
-) => {
+  component: ComponentData,
+  rectInfo: Rect,
+  canvasData?: CanvasData
+): ComponentData | false => {
+  if (!canvasData) return component;
   // 边界判断 - 确保组件不会超出画布边界
   if (component.style.left > rectInfo.width - component.style.width) {
     component.style.left = rectInfo.width - component.style.width;
@@ -122,17 +110,17 @@ export const correctionComponentPosition = (
     component.style.height = rectInfo.height;
   }
 
-  const componentLength = canvasData?.components.length;
+  const componentLength = canvasData.components.length;
 
   if (canvasData.layout === "vertical") {
-    let totalComponentHeight = canvasData?.components.reduce(
-      (acc, component) => acc + component.style.height,
+    let totalComponentHeight = canvasData.components.reduce(
+      (acc: number, component: ComponentData) => acc + component.style.height,
       0
     );
 
     const totalGapHeight =
       componentLength >= 2
-        ? (componentLength - 1) * canvasData?.componentGap
+        ? (componentLength - 1) * canvasData.componentGap
         : 0;
 
     totalComponentHeight = totalComponentHeight + totalGapHeight;
@@ -146,7 +134,7 @@ export const correctionComponentPosition = (
       return false;
     }
 
-    const gap = canvasData?.components.length ? canvasData?.componentGap : 0;
+    const gap = canvasData.components.length ? canvasData.componentGap : 0;
     if (component.style.height > totalOccupiedAraeHeight) {
       component.style.height = totalOccupiedAraeHeight;
       component.style.top = totalComponentHeight + gap;
@@ -157,13 +145,13 @@ export const correctionComponentPosition = (
     return component;
   }
   if (canvasData.layout === "horizontal") {
-    let totalComponentWidth = canvasData?.components.reduce(
-      (acc, component) => acc + component.style.width,
+    let totalComponentWidth = canvasData.components.reduce(
+      (acc: number, component: ComponentData) => acc + component.style.width,
       0
     );
     const totalGapWidth =
       componentLength >= 2
-        ? (componentLength - 1) * canvasData?.componentGap
+        ? (componentLength - 1) * canvasData.componentGap
         : 0;
     totalComponentWidth = totalComponentWidth + totalGapWidth;
     const totalOccupiedAraeWidth =
@@ -172,7 +160,7 @@ export const correctionComponentPosition = (
       alert("剩余区域宽度不足");
       return false;
     }
-    const gap = canvasData?.components.length ? canvasData?.componentGap : 0;
+    const gap = canvasData.components.length ? canvasData.componentGap : 0;
     if (component.style.width > totalOccupiedAraeWidth) {
       component.style.width = totalOccupiedAraeWidth;
       component.style.left = totalComponentWidth + gap;
@@ -183,29 +171,31 @@ export const correctionComponentPosition = (
   return component;
 };
 
-// 获取剩余区域的宽高和定位提示
-export const getRemainingArae = ({ components, id }, araeContainer) => {
+export const getRemainingArae = (
+  { components }: { components: ComponentData[] },
+  araeContainer: HTMLElement | null
+): RemainingAraeStyle => {
   const totalAraeHeight = araeContainer?.clientHeight || 0;
   const totalAraeWidth = araeContainer?.clientWidth || 0;
-  let remainingArae = {
+  const remainingArae = {
     width: 0,
     height: 0,
   };
 
-  // 获取组件中的最大宽度
-  const maxWidth = Math.max(
-    ...components.map((component) => component.style.width)
-  );
+  // 获取组件中的最大宽度 (currently unused)
+  // const maxWidth = Math.max(
+  //   ...components.map((component: ComponentData) => component.style.width)
+  // );
 
-  components.forEach((component) => {
+  components.forEach((component: ComponentData) => {
     remainingArae.height += component.style.height;
   });
 
   return {
-    width: totalAraeWidth + "px",
-    height: totalAraeHeight - remainingArae.height + "px",
-    top: remainingArae.height + "px",
-    left: 0 + "px",
+    width: `${totalAraeWidth}px`,
+    height: `${totalAraeHeight - remainingArae.height}px`,
+    top: `${remainingArae.height}px`,
+    left: "0px",
   };
 };
 
@@ -221,33 +211,35 @@ export const getRemainingArae = ({ components, id }, araeContainer) => {
  * @returns 返回处理后的样式对象
  */
 export const positionChange = (
-  originalStyle: any,
-  newStyle: any,
-  canvasData: any,
+  originalStyle: ComponentStyle,
+  newStyle: ComponentStyle,
+  canvasData: CanvasData,
   componentId: string
-) => {
+): ComponentStyle => {
   if (canvasData.layout == "vertical") {
-    const { top, left } = originalStyle;
+    const { top } = originalStyle;
     const { top: newTop, left: newLeft } = newStyle;
-    let components = canvasData?.components;
+    let components = canvasData.components;
 
     // 过滤掉当前移动的组件，避免与自身比较
-    components = components.filter((component) => component.id !== componentId);
+    components = components.filter(
+      (component: ComponentData) => component.id !== componentId
+    );
     // 查找与新位置重叠的组件
-    const exceedComponent = components.find((component) => {
+    const exceedComponent = components.find((component: ComponentData) => {
       // 获取新组件的尺寸（从 newStyle 中获取，如果没有则使用原始尺寸）
       const newWidth = newStyle.width || originalStyle.width;
       const newHeight = newStyle.height || originalStyle.height;
 
       // 构建新组件和现有组件的矩形对象
-      const newRect = {
+      const newRect: Rect = {
         left: newLeft,
         top: newTop,
         width: newWidth,
         height: newHeight,
       };
 
-      const existingRect = {
+      const existingRect: Rect = {
         left: component.style.left,
         top: component.style.top,
         width: component.style.width,
@@ -263,12 +255,11 @@ export const positionChange = (
       return false;
     });
 
-    let resultStyle: any = {};
+    let resultStyle: ComponentStyle;
 
     if (exceedComponent) {
       // 保存重叠组件的原始位置
       const targetOriginalTop = exceedComponent.style.top;
-      const targetOriginalLeft = exceedComponent.style.left;
 
       // 将当前组件移动到重叠组件的位置
       resultStyle = {
@@ -278,7 +269,6 @@ export const positionChange = (
 
       // 同时将重叠组件移动到当前组件的原始位置（实现位置交换）
       exceedComponent.style.top = top;
-      // exceedComponent.style.left = left;
     } else {
       resultStyle = {
         ...newStyle,
@@ -293,28 +283,30 @@ export const positionChange = (
   }
   if (canvasData.layout === "horizontal") {
     //  增加水平布局逻辑，和垂直布局一样的逻辑
-    const { top, left } = originalStyle;
+    const { left } = originalStyle;
     const { top: newTop, left: newLeft } = newStyle;
-    let components = canvasData?.components;
+    let components = canvasData.components;
 
     // 过滤掉当前移动的组件，避免与自身比较
-    components = components.filter((component) => component.id !== componentId);
+    components = components.filter(
+      (component: ComponentData) => component.id !== componentId
+    );
 
     // 查找与新位置重叠的组件
-    const exceedComponent = components.find((component) => {
+    const exceedComponent = components.find((component: ComponentData) => {
       // 获取新组件的尺寸（从 newStyle 中获取，如果没有则使用原始尺寸）
       const newWidth = newStyle.width || originalStyle.width;
       const newHeight = newStyle.height || originalStyle.height;
 
       // 构建新组件和现有组件的矩形对象
-      const newRect = {
+      const newRect: Rect = {
         left: newLeft,
         top: newTop,
         width: newWidth,
         height: newHeight,
       };
 
-      const existingRect = {
+      const existingRect: Rect = {
         left: component.style.left,
         top: component.style.top,
         width: component.style.width,
@@ -330,11 +322,10 @@ export const positionChange = (
       return false;
     });
 
-    let resultStyle: any = {};
+    let resultStyle: ComponentStyle;
 
     if (exceedComponent) {
       // 保存重叠组件的原始位置
-      const targetOriginalTop = exceedComponent.style.top;
       const targetOriginalLeft = exceedComponent.style.left;
 
       // 将当前组件移动到重叠组件的位置
@@ -345,7 +336,6 @@ export const positionChange = (
 
       // 同时将重叠组件移动到当前组件的原始位置（实现位置交换）
       exceedComponent.style.left = left;
-      // exceedComponent.style.top = top;
     } else {
       resultStyle = {
         ...newStyle,
@@ -358,6 +348,7 @@ export const positionChange = (
       transition: "all 0.2s",
     };
   }
+  return newStyle; // Add a default return statement
 };
 
 /**
@@ -369,10 +360,10 @@ export const positionChange = (
  * @returns 重新排列后的组件数据
  */
 export const reArrangeComponents = (
-  canvasData: any,
+  canvasData: CanvasData,
   layout: "vertical" | "horizontal"
-) => {
-  const components = canvasData?.components;
+): CanvasData => {
+  const components = canvasData.components;
 
   if (!components || components.length === 0) {
     return canvasData;
@@ -380,11 +371,13 @@ export const reArrangeComponents = (
   // 1. 根据布局类型进行排序
   // 垂直布局：按照 top 值排序（从上到下）
   // 水平布局：按照 left 值排序（从左到右）
-  let sortedComponents: any = [];
+  let sortedComponents: ComponentData[] = [];
   if (layout === "vertical") {
-    sortedComponents = [...components].sort((a, b) => {
-      return a.style.top - b.style.top;
-    });
+    sortedComponents = [...components].sort(
+      (a: ComponentData, b: ComponentData) => {
+        return a.style.top - b.style.top;
+      }
+    );
     // 如果第一个组件没有顶到头，那就 top为 0
     if (sortedComponents.length && sortedComponents[0].style.top !== 0) {
       sortedComponents[0].style.top = 0;
@@ -449,9 +442,11 @@ export const reArrangeComponents = (
       }
     }
   } else if (layout === "horizontal") {
-    sortedComponents = [...components].sort((a, b) => {
-      return a.style.left - b.style.left;
-    });
+    sortedComponents = [...components].sort(
+      (a: ComponentData, b: ComponentData) => {
+        return a.style.left - b.style.left;
+      }
+    );
 
     // 如果第一个组件没有靠到最左边，那就 left 为 0
     if (sortedComponents.length && sortedComponents[0].style.left !== 0) {
@@ -531,15 +526,25 @@ export const reArrangeComponents = (
 // sandbox 模式下，在不同布局下拖拽组件导致宽度超出画布宽度时，需要调整画布宽度
 // 通过 excludeCompression 和 allowOverride 字段控制画布间的挤压和覆盖权限
 export const adjustCanvasWidth = (
-  componentStyle: any,
-  triggerCanvas: any,
-  otherData?: any
-) => {
+  componentStyle: ComponentStyle,
+  triggerCanvas: CanvasData,
+  otherData?: AdjustCanvasWidthOtherData
+):
+  | { width: number }
+  | { left: number; width: number }
+  | { canvasMinWidth: number }
+  | { left: number }
+  | true
+  | void => {
+  if (!otherData) return;
   const editorDataStore = useEditorDataStore();
-  const sandboxCanvas = editorDataStore.sandboxCanvas;
+  const sandboxCanvas =
+    editorDataStore.sandboxSheets[editorDataStore.curSheetId].sandboxCanvas;
 
   // 获取缩放比例
-  const canvasStyleScale = editorDataStore.sandboxCanvasStyle?.scale || 1;
+  const canvasStyleScale =
+    editorDataStore.sandboxSheets[editorDataStore.curSheetId].sandboxCanvasStyle
+      ?.scale || 1;
   const mainContainer =
     editorDataStore.editorMap[triggerCanvas.id]?.parentElement?.parentElement;
   const mainContainerWidth = Math.round(
@@ -547,53 +552,61 @@ export const adjustCanvasWidth = (
   );
 
   // 查找当前画布右侧的画布(并且支持被当前画布挤压的画布)
-  let canvasAboutRight: any = [];
+  const canvasAboutRight: CanvasData[] = [];
 
-  const obstacleCnanvas: any = [];
+  const obstacleCnanvas: CanvasData[] = [];
 
-  const outherCanvas: any = Object.values(sandboxCanvas).filter(
-    (canvas) => canvas.id !== triggerCanvas.id
+  const outherCanvas: CanvasData[] = Object.values(sandboxCanvas).filter(
+    (canvas: CanvasData) => canvas.id !== triggerCanvas.id
   );
 
   if (triggerCanvas.expansionDirection === "right") {
-    outherCanvas.forEach((item) => {
+    outherCanvas.forEach((item: CanvasData) => {
       if (
         triggerCanvas.squeezing.includes(item.id) &&
         (item?.left || 0) > triggerCanvas.left
       ) {
         canvasAboutRight.push(item);
       }
-      if (triggerCanvas.obstacle.includes(item.id)) {
+      if (triggerCanvas.obstacle.includes(item.id as ObstacleDirection)) {
         obstacleCnanvas.push(item);
       }
     });
 
     // 获取所有障碍物最左侧的 left
-    const obstacleLeft = obstacleCnanvas.reduce((min, item) => {
-      return Math.min(min, item.left);
-    }, Infinity);
+    const obstacleLeft = obstacleCnanvas.reduce(
+      (min: number, item: CanvasData) => {
+        return Math.min(min, item.left);
+      },
+      Infinity
+    );
 
     // 获取最左侧障碍物的宽度
     const obstacleLeftWidth = obstacleCnanvas.find(
-      (item) => item.left === obstacleLeft
+      (item: CanvasData) => item.left === obstacleLeft
     )?.width;
 
-    const squeezingCanvas = outherCanvas.filter((item) =>
+    const squeezingCanvas = outherCanvas.filter((item: CanvasData) =>
       triggerCanvas.squeezing.includes(item.id)
     );
 
-    const squeezingCanvasMaxWidth = squeezingCanvas.reduce((max, item) => {
-      return Math.max(max, item.width);
-    }, 0);
+    const squeezingCanvasMaxWidth = squeezingCanvas.reduce(
+      (max: number, item: CanvasData) => {
+        return Math.max(max, item.width);
+      },
+      0
+    );
 
+    if (!otherData) return;
     const widthBuffer = otherData.newLeft + otherData.newWidth;
 
     const componentAllSpace = triggerCanvas.components
-      .filter((item) => item.id !== otherData.componentId)
-      .map((item) => {
+      .filter((item: ComponentData) => item.id !== otherData.componentId)
+      .map((item: ComponentData) => {
         const componentItem = otherData.originalCanvasData.components.find(
-          (citem) => citem.id === item.id
+          (citem: ComponentData) => citem.id === item.id
         );
+        if (!componentItem) return 0;
         return (
           Math.round(item.style.width) +
           (componentItem.style.left < 0 ? 0 : componentItem.style.left)
@@ -611,11 +624,11 @@ export const adjustCanvasWidth = (
       obstacleLeft
     ) {
       triggerCanvas.width =
-        mainContainerWidth - obstacleLeftWidth - squeezingCanvasMaxWidth;
+        mainContainerWidth - (obstacleLeftWidth || 0) - squeezingCanvasMaxWidth;
       return {
         width:
           mainContainerWidth -
-          obstacleLeftWidth -
+          (obstacleLeftWidth || 0) -
           squeezingCanvasMaxWidth -
           otherData.newLeft,
       };
@@ -627,7 +640,7 @@ export const adjustCanvasWidth = (
     }
 
     triggerCanvas.width = widthBuffer;
-    outherCanvas.forEach((item) => {
+    outherCanvas.forEach((item: CanvasData) => {
       if (triggerCanvas.squeezing.includes(item.id)) {
         item.left = widthBuffer;
       }
@@ -637,26 +650,30 @@ export const adjustCanvasWidth = (
 
   if (triggerCanvas.expansionDirection === "left") {
     // 查找当前画布左侧的画布(并且支持被当前画布挤压的画布)
-    let canvasAboutLeft: any = [];
-    const obstacleCanvas: any = [];
+    const canvasAboutLeft: CanvasData[] = [];
+    const obstacleCanvas: CanvasData[] = [];
 
-    outherCanvas.forEach((item) => {
+    outherCanvas.forEach((item: CanvasData) => {
       if (
         triggerCanvas.squeezing.includes(item.id) &&
         (item?.left || 0) < triggerCanvas.left
       ) {
         canvasAboutLeft.push(item);
       }
-      if (triggerCanvas.obstacle.includes(item.id)) {
+      if (triggerCanvas.obstacle.includes(item.id as ObstacleDirection)) {
         obstacleCanvas.push(item);
       }
     });
 
     // 获取所有障碍物最右侧的 right (left + width)
-    const obstacleRight = obstacleCanvas.reduce((max, item) => {
-      return Math.max(max, item.left + item.width);
-    }, -Infinity);
+    const obstacleRight = obstacleCanvas.reduce(
+      (max: number, item: CanvasData) => {
+        return Math.max(max, item.left + item.width);
+      },
+      -Infinity
+    );
 
+    if (!otherData) return;
     const leftBuffer =
       otherData.originalCanvasData.left + otherData.newLeft * canvasStyleScale;
     const widthBuffer = otherData.originalCanvasData.width - otherData.newLeft;
@@ -672,16 +689,16 @@ export const adjustCanvasWidth = (
     }
 
     const componentAllSpace = triggerCanvas.components
-      .filter((item) => item.id !== otherData.componentId)
-      .map((item) => {
-        console.log(item.style);
+      .filter((item: ComponentData) => item.id !== otherData.componentId)
+      .map((item: ComponentData) => {
         if (item.style.width + item.style.left > triggerCanvas.width) {
           item.style.left = 0;
         }
 
         const componentItem = otherData.originalCanvasData.components.find(
-          (citem) => citem.id === item.id
+          (citem: ComponentData) => citem.id === item.id
         );
+        if (!componentItem) return 0;
         const rightSpace =
           otherData.originalCanvasData.width -
           (Math.round(componentItem.style.width) +
@@ -710,11 +727,12 @@ export const adjustCanvasWidth = (
       triggerCanvas.left = leftBuffer;
       triggerCanvas.width = widthBuffer;
       componentStyle.left = 0;
-      otherData.originalCanvasData.components.forEach((item) => {
+      otherData.originalCanvasData.components.forEach((item: ComponentData) => {
         if (item.id !== otherData.componentId) {
           const component = triggerCanvas.components.find(
-            (component) => component.id === item.id
+            (component: ComponentData) => component.id === item.id
           );
+          if (!component) return;
           const left =
             item.style.left +
             (otherData.originalCanvasData.left - leftBuffer) / canvasStyleScale;
@@ -732,15 +750,21 @@ export const adjustCanvasWidth = (
 
 // 挤压组件（当垂直布局的时候，组件高度发生变化的时候，需要调整其他组件的top的位置, 当水平布局的时候，组件宽度发生变化的时候，需要调整其他组件的left的位置）
 export const adjustComponentPosition = (
-  componentStyle: any,
-  canvasData: any,
+  componentStyle: ComponentStyle,
+  canvasData: CanvasData,
   componentId: string,
   pos: string,
-  otherData?: any
-) => {
+  otherData?: AdjustComponentPositionOtherData
+):
+  | { resultTop: number; resultHeight: number }
+  | { resultHeight: number }
+  | true => {
+  if (!otherData) return true;
   const originComponent = otherData.originalCanvasData.components.find(
-    (item) => item.id === componentId
+    (item: ComponentData) => item.id === componentId
   );
+  if (!originComponent) return true;
+
   if (canvasData.layout === "vertical") {
     // 检测当前组件上下是否有组件，如果上面有组件则无法继续调整
     // 根据 pos类型来判断 是操作的是哪个位置
@@ -767,9 +791,12 @@ export const adjustComponentPosition = (
       const canvasHeight = canvasData.height;
       // 获取所有组件的高度 + 组件的top
       const totalComponentHeight =
-        otherData.originalCanvasData.components.reduce((acc, item) => {
-          return acc + item.style.height;
-        }, 0);
+        otherData.originalCanvasData.components.reduce(
+          (acc: number, item: ComponentData) => {
+            return acc + item.style.height;
+          },
+          0
+        );
 
       const componentGapHeight =
         canvasData.components.length > 1
@@ -781,19 +808,21 @@ export const adjustComponentPosition = (
         canvasHeight - (totalComponentHeight + componentGapHeight);
       // 获取原始组件
       const originComponet = otherData.originalCanvasData.components.find(
-        (item) => item.id === componentId
+        (item: ComponentData) => item.id === componentId
       );
+      if (!originComponet) return true;
 
       // 现在的高度和原来的高度的差值
       const heightDifference =
         otherData.resultHeight - originComponet.style.height;
 
       if (totalOccupiedAraeHeight > heightDifference) {
-        canvasData.components.forEach((item) => {
+        canvasData.components.forEach((item: ComponentData) => {
           if (item.id !== componentId && item.style.top > otherData.resultTop) {
             const component = otherData.originalCanvasData.components.find(
-              (citem) => citem.id === item.id
+              (citem: ComponentData) => citem.id === item.id
             );
+            if (!component) return;
             item.style.top = component.style.top + heightDifference;
           }
         });

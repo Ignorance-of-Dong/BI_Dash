@@ -14,5 +14,101 @@
   @include e(canvas-item) {
     position: absolute;
   }
+
+  @include e(canvas-container) {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+
+    .canvas-core {
+      width: 100%;
+      height: 100%;
+      
+      &.editor-main {
+        position: relative;
+      }
+    }
+  }
+
+  @include e(dragtips-area) {
+    background-color: rgba(147, 189, 247, 0.348);
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    border: 1px solid #ffffff80;
+    box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
+  }
+
+  @include e(preview-area) {
+    width: 100%;
+    flex:1;
+    background-repeat: no-repeat;
+    background-size: 100% auto; // 以宽度为基础，保持比例缩放
+    background-position: center center; // 上下左右居中
+    overflow: hidden;
+  }
+
+  @include e(preview-area-item) {
+    position: absolute;
+    border-radius: 10px;
+  }
+
+  @include e(sheets) {
+    display: flex;
+    height: 50px;
+    padding: 5px 10px;
+    background-color: #ececec;
+    max-width: 100%;
+  }
+  @include e(sheet-item-active) {
+    border-bottom: 3px solid #409eff;
+  }
+  @include e(sheet-item-container) {
+    display: flex;
+    flex: 1;
+    .el-scrollbar {
+      width: 100%;
+      .el-scrollbar__view {
+        display: flex;
+        height: 100%;
+      }
+    }
+  }
+  @include e(sheet-item) {
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    margin-right: 10px;
+    cursor: pointer;
+    &:hover {
+      background-color: #e3e3e3;
+      @include e(sheet-item-close) {
+        display: inline-block;
+      }
+    }
+  }
+
+
+  @include e(sheet-item-name) {
+    display: flex;
+    align-items: center;
+    span{ 
+      padding: 0 8px
+    }
+  }
+  @include e(sheet-item-close) {
+    display: none;
+  }
+
+  @include e(sheet-item-content) {
+    width: 100%;
+    height: 100%;
+  }
+  @include e(canvas-background) {
+
+  }
 }
 

@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-09-25 19:15:11
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-10 18:43:21
+ * @LastEditTime: 2025-11-20 10:21:17
  * @Description: 编辑器标尺组件 - 用于显示画布的刻度尺和当前选中组件的位置阴影
 -->
 
@@ -11,7 +11,7 @@
   <div
     :class="[ns.e('outer'), { [ns.em('outer', 'vertical')]: isVertical }]"
     :style="editorOuterStyle"
-    ref="editorRuleRef"
+    ref="rulerContainerRef"
   >
     <!-- 标尺阴影层，用于遮挡滚动内容 -->
     <div :class="ns.e('shadow')" :style="editorOuterStyle" />
@@ -51,12 +51,7 @@ import { useEditorDataStore } from "@factverse-bi/store/editor";
 import { useNamespace } from "@factverse-bi/hooks";
 
 // 类型导入
-import type {
-  RulerDirection,
-  TickMark,
-  RulerProps,
-  ComponentStyle,
-} from "./type";
+import type { TickMark, ScrollEventPayload } from "./type";
 import { editorRulerProps, RULER_CONSTANTS } from "./type";
 
 // ==================== 组件设置 ====================
@@ -64,7 +59,7 @@ import { editorRulerProps, RULER_CONSTANTS } from "./type";
 const ns = useNamespace("editor-ruler");
 
 const editorDataStore = useEditorDataStore();
-const editorRuleRef = ref<HTMLElement | null>(null);
+const rulerContainerRef = ref<HTMLElement | null>(null);
 
 const props = defineProps(editorRulerProps);
 
@@ -75,74 +70,52 @@ const emits = defineEmits<{
 // ==================== 响应式数据 ====================
 
 const canvasStyleData = toRef(editorDataStore, "canvasStyleData");
-const curComponent = toRef(editorDataStore, "curComponent");
-const componentData = toRef(editorDataStore, "componentData");
+const selectedComponent = toRef(editorDataStore, "curComponent");
 
 // ==================== 基础计算属性 ====================
 
-/** 判断是否为垂直方向 */
+/**
+ * @description: 判断当前标尺是否为垂直方向
+ * @return {boolean} 如果是垂直方向，返回 true
+ */
 const isVertical = computed((): boolean => props.direction === "vertical");
 
-/** 标尺尺寸（宽度或高度） */
+/**
+ * @description: 根据标尺方向获取标尺的尺寸（宽度或高度）
+ * @return {number} 标尺的尺寸
+ */
 const rulerSize = computed((): number =>
   isVertical.value ? canvasStyleData.value.height : canvasStyleData.value.width
 );
 
-/** 当前缩放比例 */
+/**
+ * @description: 获取当前画布的缩放比例
+ * @return {number} 缩放比例 (e.g., 100)
+ */
 const currentScale = computed((): number => canvasStyleData.value.scale);
 
-/** 缩放后的标尺宽度 */
+/**
+ * @description: 计算缩放后的标尺宽度
+ * @return {number} 缩放后的标尺宽度（px）
+ */
 const scaledRulerWidth = computed(
   (): number => (rulerSize.value * currentScale.value) / 100
 );
 
 // ==================== 父组件样式计算 ====================
 
-/**
- * 计算复合画布内部组件的偏移量
- * 用于处理嵌套组件（如 Group、Tab）的位置计算
- */
-const parentComponentOffset = computed((): ComponentStyle => {
-  const defaultOffset: ComponentStyle = {
-    left: 0,
-    top: 0,
-    width: 0,
-    height: 0,
-  };
-
-  // 如果没有当前组件或者是主画布，返回默认偏移
-  if (!curComponent.value || curComponent.value.canvasId === "canvas-main") {
-    return defaultOffset;
-  }
-
-  // 查找父组件并计算偏移
-  const parentComponent = componentData.value.find((item) =>
-    curComponent.value?.canvasId.includes(item.id)
-  );
-
-  if (!parentComponent) {
-    return defaultOffset;
-  }
-
-  const offset = {
-    left: parentComponent.style.left,
-    top: parentComponent.style.top,
-    width: parentComponent.style.width,
-    height: parentComponent.style.height,
-  };
-
-  return offset;
-});
-
 // ==================== 组件阴影样式 ====================
 
-/** 当前选中组件的阴影样式 */
+/**
+ * @description: 计算当前选中组件在标尺上显示的阴影样式
+ * @return {CSSProperties} 阴影的样式对象
+ */
 const componentShadowStyle = computed((): CSSProperties => {
-  if (!curComponent.value) {
+  if (!selectedComponent.value) {
     return {};
   }
 
-  const component = curComponent.value;
+  const component = selectedComponent.value;
 
   // 根据标尺方向计算位置和尺寸
   const position = isVertical.value
@@ -159,21 +132,30 @@ const componentShadowStyle = computed((): CSSProperties => {
   };
 });
 
-/** 是否显示组件阴影 */
+/**
+ * @description: 判断是否应该显示组件位置的阴影
+ * @return {boolean} 如果需要显示，返回 true
+ */
 const shouldShowComponentShadow = computed((): boolean =>
-  Boolean(curComponent.value && curComponent.value.category !== "hidden")
+  Boolean(
+    selectedComponent.value && selectedComponent.value.category !== "hidden"
+  )
 );
 
 // ==================== 刻度计算 ====================
 
-/** 标尺与画布宽度的比例 */
+/**
+ * @description: 计算标尺尺寸与画布宽度的比例
+ * @return {number} 宽高比
+ */
 const aspectRatio = computed(
   (): number => rulerSize.value / canvasStyleData.value.width
 );
 
 /**
- * 计算刻度间隔
- * 根据缩放比例和标尺尺寸动态调整刻度密度
+ * @description: 计算刻度之间的间隔
+ * @detail 根据缩放比例和标尺尺寸动态调整刻度密度，以保持视觉上的清晰度
+ * @return {number} 刻度间隔
  */
 const tickInterval = computed((): number => {
   const scaleFactor =
@@ -185,14 +167,18 @@ const tickInterval = computed((): number => {
   );
 });
 
-/** 缩放后的刻度间隔 */
+/**
+ * @description: 计算缩放后的刻度间隔
+ * @return {number} 缩放后的刻度间隔（px）
+ */
 const scaledTickInterval = computed(
   (): number => (tickInterval.value * currentScale.value) / 100
 );
 
 /**
- * 生成刻度标记数组
- * 包含位置、标签和是否为长刻度的信息
+ * @description: 生成标尺的刻度标记数组
+ * @detail 每个标记包含位置、标签和是否为长刻度的信息
+ * @return {TickMark[]} 刻度标记数组
  */
 const tickMarks = computed((): TickMark[] => {
   const marks: TickMark[] = [];
@@ -216,14 +202,20 @@ const tickMarks = computed((): TickMark[] => {
 
 // ==================== 样式计算 ====================
 
-/** 滚动容器样式 */
+/**
+ * @description: 计算标尺滚动容器的样式
+ * @return {CSSProperties} 滚动容器的样式对象
+ */
 const scrollContainerStyle = computed(
   (): CSSProperties => ({
     width: `${rulerSize.value * 1.5}px`,
   })
 );
 
-/** 标尺外层容器样式 */
+/**
+ * @description: 计算标尺外层容器的样式
+ * @return {CSSProperties} 外层容器的样式对象
+ */
 const editorOuterStyle = computed(
   (): CSSProperties => ({
     width: isVertical.value
@@ -235,19 +227,19 @@ const editorOuterStyle = computed(
 // ==================== 方法定义 ====================
 
 /**
- * 标尺滚动处理
- * @param e 滚动事件对象
+ * @description: 处理标尺的滚动事件，同步滚动位置
+ * @param {{ scrollLeft: number; scrollTop: number }} e - 滚动事件对象，包含水平和垂直滚动距离
  */
-const rulerScroll = (e: { scrollLeft: number; scrollTop: number }): void => {
+const handleScroll = (e: ScrollEventPayload): void => {
   const scrollPosition = isVertical.value ? e.scrollTop : e.scrollLeft;
-  editorRuleRef.value?.scrollTo(scrollPosition, 0);
+  rulerContainerRef.value?.scrollTo(scrollPosition, 0);
 };
 
 // ==================== 监听器 ====================
 
 /**
- * 监听刻度间隔变化，通知父组件
- * 用于同步标尺刻度大小到其他相关组件
+ * @description: 监听缩放后的刻度间隔变化，并将新值通过 emits 通知父组件
+ * @detail 用于同步标尺刻度大小到其他相关组件
  */
 watch(
   () => scaledTickInterval.value,
@@ -260,13 +252,12 @@ watch(
 // ==================== 组件暴露 ====================
 
 /**
- * 暴露给父组件的方法和属性
- * 主要用于外部控制标尺滚动
+ * @description: 向父组件暴露方法和属性，以便外部调用
  */
 defineExpose({
   /** 标尺滚动方法 */
-  rulerScroll,
+  rulerScroll: handleScroll,
   /** 标尺DOM引用 */
-  editorRuleRef,
+  rulerContainerRef,
 });
 </script>

@@ -1,30 +1,45 @@
 /*
  * @Author: xiaowei
  * @Date: 2025-10-31 16:01:07
- * @LastEditors: xiaowei
- * @LastEditTime: 2025-10-31 18:12:35
+ * @LastEditors: Please set LastEditors
+ * @LastEditTime: 2025-11-17 17:36:22
  * @Description: 图片组件 Typings
  */
 
 import { buildProps } from "@factverse-bi/utils";
-import type { ExtractPropTypes } from "vue";
+import type { ExtractPropTypes, PropType, CSSProperties } from "vue";
+import type {
+  ComponentData,
+  ComponentStyle,
+} from "@factverse-bi/store/editor/type";
 
 export const editorShapeProps = buildProps({
-  componentId: {
-    type: String,
-    default: "",
+  defaultStyle: {
+    type: Object as PropType<ComponentStyle>,
+    required: true,
   },
   canvasId: {
     type: String,
-    default: "",
+    required: true,
   },
-  componentData: {
-    type: [] as any,
-    default: () => [],
+  element: {
+    type: Object as PropType<ComponentData>,
+    required: true,
+  },
+  index: {
+    type: Number,
+    required: true,
   },
 } as const);
 
 export type EditorShapeProps = ExtractPropTypes<typeof editorShapeProps>;
+
+export const editorShapeEmits = {
+  componnetClick: (componentItem: ComponentData) =>
+    componentItem && typeof componentItem === "object" && "id" in componentItem,
+};
+export type EditorShapeEmits = typeof editorShapeEmits;
+
 /** 鼠标光标样式类型 */
 export type CursorStyle =
   | "nw-resize" // 左上角

@@ -1,12 +1,12 @@
-import { useEditorDataStore } from "@factverse-bi/store/editor";
-
 /*
  * @Author: zhangzheng
  * @Date: 2025-09-29 16:11:16
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-10 18:46:39
+ * @LastEditTime: 2025-11-20 11:36:17
  * @Description:
  */
+import { useEditorDataStore } from "@factverse-bi/store/editor";
+
 export function getCanvasStyle(canvasStyleData, canvasId = "canvas-main") {
   const {
     backgroundColorSelect,
@@ -33,35 +33,8 @@ export function getCanvasStyle(canvasStyleData, canvasId = "canvas-main") {
     if (backgroundColorSelect && backgroundColor) {
       colorRGBA = backgroundColor;
     }
-    // if (backgroundImageEnable) {
-    //   style["background"] = `url(${imgUrlTrans(
-    //     background
-    //   )}) no-repeat ${colorRGBA}`;
-    // } else {
     style["background-color"] = colorRGBA;
-    // }
 
-    // if (dvMainStore.mobileInPc && mobileSetting?.customSetting) {
-    //   const {
-    //     backgroundColorSelect,
-    //     color,
-    //     backgroundImageEnable,
-    //     background,
-    //   } = mobileSetting;
-    //   if (
-    //     backgroundColorSelect &&
-    //     backgroundImageEnable &&
-    //     typeof background === "string"
-    //   ) {
-    //     style["background"] = `url(${imgUrlTrans(
-    //       background
-    //     )}) no-repeat ${color}`;
-    //   } else if (backgroundColorSelect) {
-    //     style["background-color"] = color;
-    //   } else if (backgroundImageEnable) {
-    //     style["background"] = `url(${imgUrlTrans(background)}) no-repeat`;
-    //   }
-    // }
     style["font-family"] = fontFamily + "!important";
   }
 

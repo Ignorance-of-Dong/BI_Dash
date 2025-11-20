@@ -2,14 +2,19 @@
  * @Author: zhangzheng
  * @Date: 2025-10-28 10:43:51
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-05 18:22:13
+ * @LastEditTime: 2025-11-20 10:06:35
  * @Description: 
 -->
 <template>
-  <div :class="[ns.b()]" ref="sandboxPreviewPanelRef" :key="refreshTrigger">
+  <div
+    :class="[ns.b()]"
+    ref="sandboxPreviewPanelRef"
+    :key="refreshTrigger"
+    :style="getPreviewAreaStyle()"
+  >
     <div
       :class="ns.e('area-item')"
-      v-for="item in editorDataStore.sandboxCanvas"
+      v-for="item in props.data.sandboxCanvas"
       :key="item.id"
       :id="item.id"
       :canvasId="item.id"
@@ -27,13 +32,14 @@
           :class="componentItem.component"
           class="component"
           :style="getComponentStyle(componentItem.style)"
-          :prop-value="componentItem.propValue"
           :type="componentItem.type"
           :element="componentItem"
           :id="componentItem.id"
           :key="componentItem.key"
           :disabled="true"
+          :config="componentItem.config"
           :componentId="componentItem.componentId"
+          :scale="scaleStatus.scale"
         />
       </div>
     </div>
@@ -41,43 +47,60 @@
 </template>
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, nextTick, reactive, computed } from "vue";
-import { useEditorDataStore } from "@factverse-bi/store/editor";
 import { useNamespace } from "@factverse-bi/hooks";
 import { clone } from "ramda";
 import { useThrottleFn } from "@vueuse/core";
+import { NEED_UNIT } from "@factverse-bi/constants/editor";
+import "@factverse-bi/themes/src/preview/sandboxPreview.scss";
+import { getShapeItemStyle } from "@factverse-bi/utils/editor/styleGenerator";
+import {
+  sandboxPreviewProps,
+  ScaleStatus,
+  PreviewAreaStyle,
+  PreviewAreaItemStyle,
+  ComponentWrapperStyle,
+  ComponentStyle,
+} from "./type";
+import type {
+  CanvasItem,
+  ComponentData,
+} from "@factverse-bi/store/editor/type";
 
 const ns = useNamespace("sandbox-preview");
 
-const editorDataStore = useEditorDataStore();
-const sandboxPreviewPanelRef = ref<any>();
+const sandboxPreviewPanelRef = ref<HTMLDivElement>();
+
+const props = defineProps(sandboxPreviewProps);
 
 // 强制重新计算的触发器
-const refreshTrigger = ref(0);
+const refreshTrigger = ref<number>(0);
 
-const scaleStatus = reactive({
+const scaleStatus = reactive<ScaleStatus>({
   scale: 1,
   widthScale: 1,
   heightScale: 1,
 });
 
-const getPreviewAreaItemStyle = (style: any) => {
+const getPreviewAreaItemStyle = (
+  canvasItem: CanvasItem
+): PreviewAreaItemStyle => {
   // 获取预览容器尺寸
   const containerWidth =
     sandboxPreviewPanelRef.value?.offsetWidth || window.innerWidth;
 
   const containerHeight =
     sandboxPreviewPanelRef.value?.offsetHeight || window.innerHeight;
-  const width = clone(style.width);
-  let height = clone(style.height);
-  let left = clone(style.left);
-  let top = clone(style.top);
+  const width = clone(canvasItem.width);
+  let height = clone(canvasItem.height);
+  let left = clone(canvasItem.left);
+  let top = clone(canvasItem.top);
 
   const relHeight =
-    containerHeight < editorDataStore.sandboxCanvasStyle.height
+    containerHeight < props.data.sandboxCanvasStyle.height
       ? containerHeight
-      : editorDataStore.sandboxCanvasStyle.height;
+      : props.data.sandboxCanvasStyle.height;
 
-  if (style.heightType === "auto") {
+  if (canvasItem.heightType === "auto") {
     if (isUseWidthScale.value) {
       height = relHeight;
     } else {
@@ -85,65 +108,70 @@ const getPreviewAreaItemStyle = (style: any) => {
     }
   }
 
-  if (style.floatPosition == "left") {
+  if (canvasItem.floatPosition == "left") {
     left = 0;
   }
-  if (
-    style.floatPosition == "right" &&
-    editorDataStore.sandboxCanvasStatus == "update"
-  ) {
-    left = style.left;
+  if (canvasItem.floatPosition == "right") {
+    left = canvasItem.left;
   }
 
-  if (
-    style.floatPosition == "right" &&
-    editorDataStore.sandboxCanvasStatus == "idle"
-  ) {
+  if (canvasItem.floatPosition == "right") {
     left = containerWidth - width * scaleStatus.scale;
-    style.left = containerWidth - width * scaleStatus.scale;
+    canvasItem.left = containerWidth - width * scaleStatus.scale;
   }
 
-  if (style.floatPosition == "leftTop" && style.isPositionLeftScale) {
-    left = style.left * scaleStatus.scale;
+  if (canvasItem.floatPosition == "leftTop" && canvasItem.isPositionLeftScale) {
+    left = canvasItem.left * scaleStatus.scale;
   }
 
   if (isUseWidthScale.value) {
     top = (containerHeight - relHeight) / 2;
   }
-  const resultStyle: any = {
+  const resultStyle: PreviewAreaItemStyle = {
     width: width * scaleStatus.scale + "px",
     height: height + "px",
     left: left + "px",
     top: top + "px",
-    borderRadius: style.borderRadius * scaleStatus.scale + "px",
+    borderRadius: canvasItem.borderRadius * scaleStatus.scale + "px",
   };
 
   return resultStyle;
 };
 // const isUseWidthScale = false;
-const isUseWidthScale = computed(() => {
+const isUseWidthScale = computed<boolean>(() => {
   if (!sandboxPreviewPanelRef.value) return false;
   const containerWidth = sandboxPreviewPanelRef.value?.offsetWidth || 0;
-  const canvasAllWidth = Object.values(editorDataStore.sandboxCanvas).reduce(
-    (acc, item) => {
+  const canvasAllWidth = Object.values(props.data.sandboxCanvas).reduce(
+    (acc: number, item: CanvasItem) => {
       return acc + item.width;
     },
     0
   );
-  return canvasAllWidth * scaleStatus.heightScale > containerWidth;
+  return canvasAllWidth * scaleStatus.heightScale > containerWidth + 10;
 });
 
-const getShapeItemStyleForComponent = (componentItem: any) => {
-  return {
-    position: "absolute" as const,
-    width: componentItem.style.width * scaleStatus.scale + "px",
-    height: componentItem.style.height * scaleStatus.scale + "px",
-    left: componentItem.style.left * scaleStatus.scale + "px",
-    top: componentItem.style.top * scaleStatus.scale + "px",
-  };
+const getShapeItemStyleForComponent = (
+  componentItem: ComponentData
+): ComponentWrapperStyle => {
+  // 获取基础样式（不修改原始数据）
+  const baseStyle = getShapeItemStyle(componentItem);
+
+  // 使用 sandboxCanvasStyle 中的缩放比例
+  const sandboxScale = scaleStatus.scale;
+  const scaledStyle: ComponentWrapperStyle = { ...baseStyle };
+  for (const styleKey in componentItem.style) {
+    if (NEED_UNIT.includes(styleKey)) {
+      scaledStyle[styleKey] = `${
+        componentItem.style[styleKey] * sandboxScale
+      }px`;
+    } else {
+      scaledStyle[styleKey] = componentItem.style[styleKey];
+    }
+  }
+  return scaledStyle;
 };
 
-const getComponentStyle = (style: any) => {
+const getComponentStyle = (_style: ComponentData["style"]): ComponentStyle => {
   return {};
 };
 
@@ -151,14 +179,13 @@ const getComponentStyle = (style: any) => {
 const triggerRecalculation = useThrottleFn(() => {
   if (!sandboxPreviewPanelRef.value) return;
 
-  console.log("[ 1 ] >", 1);
   refreshTrigger.value++;
 
   const containerHeight = sandboxPreviewPanelRef.value.offsetHeight;
   const containerWidth = sandboxPreviewPanelRef.value?.offsetWidth || 0;
 
-  const standardHeight = editorDataStore.sandboxCanvasStyle.height;
-  const standardWidth = editorDataStore.sandboxCanvasStyle.width;
+  const standardHeight = props.data.sandboxCanvasStyle.height;
+  const standardWidth = props.data.sandboxCanvasStyle.width;
 
   if (containerHeight === standardHeight) {
     scaleStatus.heightScale = 1;
@@ -179,6 +206,13 @@ const handleWindowResize = () => {
   nextTick(() => {
     triggerRecalculation();
   });
+};
+
+const getPreviewAreaStyle = (): PreviewAreaStyle => {
+  const curSheet = props.data;
+  return {
+    backgroundImage: `url(${curSheet.backgroundUrl})`,
+  };
 };
 
 // 生命周期钩子

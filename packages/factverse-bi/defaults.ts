@@ -1,11 +1,12 @@
 /*
  * @Author: xiaowei
  * @Date: 2025-11-04 11:26:40
- * @LastEditors: xiaowei
- * @LastEditTime: 2025-11-04 11:37:48
+ * @LastEditors: zhangzheng
+ * @LastEditTime: 2025-11-20 14:07:57
  * @Description:
  */
 import { makeInstaller } from "./make-installer";
-import Components from "./components";
+import Components, { componentsAboutCategory } from "./components";
 
+export { componentsAboutCategory };
 export default makeInstaller([...Components]);

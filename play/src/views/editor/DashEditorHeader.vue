@@ -1,8 +1,8 @@
 <!--
  * @Author: zhangzheng
  * @Date: 2025-09-29 14:57:20
- * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-11 09:56:00
+ * @LastEditors: Please set LastEditors
+ * @LastEditTime: 2025-11-17 15:42:20
  * @Description: 
 -->
 <template>
@@ -11,17 +11,18 @@
     @dragstart="handleDragStart"
     @dragend="handleDragEnd"
   >
-    <div class="dash-editor-header-name" draggable="true" data-id="TestRect">
-      <TestRect />
+    <div class="dash-editor-header-name" draggable="true" data-id="image">
+      <!-- <TestRect /> -->
+      <image />
     </div>
     <el-button type="primary" @click="handlePreview">预览</el-button>
-    <el-button
+    <!-- <el-button
       type="primary"
       @click="handleUndo"
       :disabled="editorDataStore.sandboxCanvasSnapshotIndex <= 0"
       >撤销</el-button
-    >
-    <el-button
+    > -->
+    <!-- <el-button
       type="primary"
       @click="handleRedo"
       :disabled="
@@ -29,7 +30,7 @@
         editorDataStore.sandboxCanvasSnapshot.length - 1
       "
       >重做</el-button
-    >
+    > -->
   </div>
 </template>
 <script setup lang="ts">
@@ -41,7 +42,7 @@ const emit = defineEmits<{
   (e: "preview"): void;
 }>();
 const handleDragStart = (e: DragEvent) => {
-  e && e.dataTransfer && e.dataTransfer.setData("id", "TestRect");
+  e && e.dataTransfer && e.dataTransfer.setData("id", "image");
   editorDataStore.setDragStatus("dragIn");
 };
 
