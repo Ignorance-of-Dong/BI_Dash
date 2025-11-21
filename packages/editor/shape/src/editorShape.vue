@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-10-14 17:28:22
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-20 10:17:05
+ * @LastEditTime: 2025-11-21 09:50:54
 -->
 <template>
   <div
@@ -25,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, inject, ref, type ComputedRef } from "vue";
 import { useEditorDataStore } from "@factverse-bi/store/editor";
 import { useNamespace } from "@factverse-bi/hooks";
 import handleComponentResizeByPoint from "@factverse-bi/utils/editor/componentResizeHandler";
@@ -44,6 +44,11 @@ import {
 import { clone } from "ramda";
 
 import "../style";
+import { ComponentData } from "@factverse-bi/store/editor/type";
+
+// 计算属性的inject
+const canvasContainerRef =
+  inject<ComputedRef<HTMLDivElement>>("canvasContainerRef");
 
 const ns = useNamespace("editor-shape");
 
@@ -277,16 +282,26 @@ const handleMouseDownOnPoint = (point: ResizePointPosition, e: MouseEvent) => {
     editorDataStore.setDragStatus("idle");
 
     if (editorDataStore.mode == "sandbox") {
-      const canvasData =
-        editorDataStore.sandboxSheets[editorDataStore.curSheetId].sandboxCanvas[
-          props.canvasId
-        ];
+      const curSheetSandboxCanvas =
+        editorDataStore.sandboxSheets[editorDataStore.curSheetId].sandboxCanvas;
+      const canvasData = curSheetSandboxCanvas[props.canvasId];
       reArrangeComponents(canvasData, canvasData.layout);
+
+      // 批量重置位置
+      canvasData.components.forEach((item: ComponentData) => {
+        item.style.left = 0;
+        item.style.width = style.width;
+      });
+      const docWidth = document.body.clientWidth;
+      if (curSheetSandboxCanvas[props.canvasId].floatPosition == "right") {
+        curSheetSandboxCanvas[props.canvasId].left =
+          (canvasContainerRef?.value?.offsetWidth || docWidth) - style.width;
+        curSheetSandboxCanvas[props.canvasId].width = style.width;
+      }
 
       editorDataStore.recordSandboxSnapshot();
     }
     // 调整完成后的回调处理
-    console.log("调整完成:", style);
   };
 
   // 添加全局鼠标事件监听

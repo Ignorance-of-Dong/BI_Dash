@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-10-28 10:43:51
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-20 10:06:35
+ * @LastEditTime: 2025-11-21 09:51:42
  * @Description: 
 -->
 <template>
@@ -22,7 +22,6 @@
       :style="getPreviewAreaItemStyle(item)"
     >
       <div
-        class="component-wrapper"
         v-for="componentItem in item.components"
         :key="item.id"
         :style="getShapeItemStyleForComponent(componentItem)"
@@ -168,7 +167,10 @@ const getShapeItemStyleForComponent = (
       scaledStyle[styleKey] = componentItem.style[styleKey];
     }
   }
-  return scaledStyle;
+  return {
+    ...scaledStyle,
+    position: "absolute",
+  };
 };
 
 const getComponentStyle = (_style: ComponentData["style"]): ComponentStyle => {

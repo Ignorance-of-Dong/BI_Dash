@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-10-22 17:22:01
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-20 11:26:18
+ * @LastEditTime: 2025-11-20 17:46:45
  * @Description: 组件位置校正和重叠检测工具函数
  */
 
@@ -80,8 +80,6 @@ const isCoreAreaOverlap = (newRect: Rect, existingRect: Rect): boolean => {
 
   return isRectangleOverlap(newRect, coreRect);
 };
-
-
 
 export const correctionComponentPosition = (
   component: ComponentData,
@@ -278,7 +276,6 @@ export const positionChange = (
 
     return {
       ...resultStyle,
-      transition: "all 0.2s",
     };
   }
   if (canvasData.layout === "horizontal") {
@@ -625,12 +622,19 @@ export const adjustCanvasWidth = (
     ) {
       triggerCanvas.width =
         mainContainerWidth - (obstacleLeftWidth || 0) - squeezingCanvasMaxWidth;
+
+      const newCanvasWidth =
+        mainContainerWidth -
+        (obstacleLeftWidth || 0) -
+        squeezingCanvasMaxWidth -
+        otherData.newLeft;
+      outherCanvas.forEach((item: CanvasData) => {
+        if (triggerCanvas.squeezing.includes(item.id)) {
+          item.left = newCanvasWidth;
+        }
+      });
       return {
-        width:
-          mainContainerWidth -
-          (obstacleLeftWidth || 0) -
-          squeezingCanvasMaxWidth -
-          otherData.newLeft,
+        width: newCanvasWidth,
       };
     }
 
@@ -642,7 +646,7 @@ export const adjustCanvasWidth = (
     triggerCanvas.width = widthBuffer;
     outherCanvas.forEach((item: CanvasData) => {
       if (triggerCanvas.squeezing.includes(item.id)) {
-        item.left = widthBuffer;
+        item.left = triggerCanvas.width;
       }
     });
     return true;
@@ -680,7 +684,9 @@ export const adjustCanvasWidth = (
 
     // 障碍物判定
     if (leftBuffer <= obstacleRight * canvasStyleScale) {
+      // TODO: 溢出边界等待修复
       triggerCanvas.width = mainContainerWidth - obstacleRight;
+      triggerCanvas.left = obstacleRight;
 
       return {
         left: 0,

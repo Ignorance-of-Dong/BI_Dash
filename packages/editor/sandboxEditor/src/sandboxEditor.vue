@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-10-21 17:19:04
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-20 10:01:01
+ * @LastEditTime: 2025-11-20 18:38:17
  * @Description: 
 -->
 <template>
@@ -63,7 +63,15 @@
 </template>
 <script setup lang="ts">
 // ==================== Imports ====================
-import { onMounted, onUnmounted, ref, nextTick, computed, type Ref } from "vue";
+import {
+  onMounted,
+  onUnmounted,
+  ref,
+  nextTick,
+  computed,
+  type Ref,
+  provide,
+} from "vue";
 import { v4 as uuidv4 } from "uuid";
 import { clone } from "ramda";
 
@@ -98,6 +106,11 @@ const canvasContainerRef: Ref<HTMLDivElement | null> = ref(null);
 const canvasItemRefsMap: Ref<Record<string, any>> = ref({});
 const containerScaleUpdateKey = ref(0);
 const isPreviewModeActive = ref(false);
+
+provide(
+  "canvasContainerRef",
+  computed(() => canvasContainerRef.value)
+);
 
 // ==================== Computed Properties ====================
 /**
@@ -328,7 +341,7 @@ const getPreviewAreaItemStyle = (
   ) {
     itemLeft = actualContainerWidth - itemWidth * currentScale;
     // Also update the source object if needed (be cautious with this)
-    // canvasStyle.left = itemLeft;
+    canvasStyle.left = itemLeft;
   }
 
   if (

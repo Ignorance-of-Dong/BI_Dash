@@ -469,6 +469,8 @@ function calculateRight(
       } else {
         componentStyle.width = resultWidth;
       }
+
+      // TODO：全局更新当前画布的所有组件
     } else {
       componentStyle.width = originStyle.width;
     }
@@ -565,9 +567,9 @@ function calculateLeft(
   const newWidth = symmetricPoint.x - mousePosition.x;
   const height = componentStyle.height || 0;
 
-  let resultWidth = Math.round(newWidth);
-  let resultLeft = Math.round(mousePosition.x);
-  let resultTop = Math.round(center.y - height / 2);
+  let resultWidth = newWidth;
+  let resultLeft = mousePosition.x;
+  let resultTop = center.y - height / 2;
 
   const originComponent = originalCanvasData.components.find(
     (item: ComponentData) => item.id === targetComponentId
@@ -576,9 +578,9 @@ function calculateLeft(
 
   const leftSpace = resultLeft < 0 ? 0 : resultLeft;
   const rightSpace =
-    Math.round(originalCanvasData.width) -
-    (Math.round(originComponent.style.left) || 0) -
-    (Math.round(originComponent.style.width) || 0);
+    originalCanvasData.width -
+    (originComponent.style.left || 0) -
+    (originComponent.style.width || 0);
 
   let isPass:
     | { width: number }
@@ -590,7 +592,7 @@ function calculateLeft(
 
   if (editorMode == "sandbox") {
     isPass = adjustCanvasWidth(componentStyle, currentCanvasData, {
-      newLeft: Math.round(mousePosition.x),
+      newLeft: mousePosition.x,
       newWidth: resultWidth,
       originalCanvasData: originalCanvasData,
       componentId: targetComponentId,

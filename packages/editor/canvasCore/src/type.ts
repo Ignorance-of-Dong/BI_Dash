@@ -1,8 +1,8 @@
 /*
  * @Author: xiaowei
  * @Date: 2025-10-31 16:01:07
- * @LastEditors: Please set LastEditors
- * @LastEditTime: 2025-11-17 16:44:50
+ * @LastEditors: zhangzheng
+ * @LastEditTime: 2025-11-20 18:29:44
  * @Description: 编辑器画布核心组件 Typings
  */
 
@@ -69,7 +69,7 @@ export type EditorCanvasCoreProps = ExtractPropTypes<
 >;
 
 export const editorCanvasCoreEmits = {
-  componnetClick: (componentItem: ComponentData) =>
+  componnetClick: (componentItem: any) =>
     componentItem && typeof componentItem === "object" && "id" in componentItem,
 };
 export type EditorCanvasCoreEmits = typeof editorCanvasCoreEmits;

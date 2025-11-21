@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-09-25 19:12:54
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-18 17:53:42
+ * @LastEditTime: 2025-11-20 14:57:41
  * @Description:
  */
 import { defineStore } from "pinia";
@@ -234,7 +234,6 @@ export const useEditorDataStore = defineStore("editorData", {
       } else {
         this.curComponent[fieldsType][key] = value;
       }
-      console.log(this.curComponent[fieldsType]);
     },
   },
 });
