@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-10-22 17:22:01
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-20 17:46:45
+ * @LastEditTime: 2025-11-24 10:53:39
  * @Description: 组件位置校正和重叠检测工具函数
  */
 
@@ -669,6 +669,17 @@ export const adjustCanvasWidth = (
       }
     });
 
+    const squeezingCanvas = outherCanvas.filter((item: CanvasData) =>
+      triggerCanvas.squeezing.includes(item.id)
+    );
+
+    const squeezingCanvasMaxWidth = squeezingCanvas.reduce(
+      (max: number, item: CanvasData) => {
+        return Math.max(max, item.width);
+      },
+      0
+    );
+
     // 获取所有障碍物最右侧的 right (left + width)
     const obstacleRight = obstacleCanvas.reduce(
       (max: number, item: CanvasData) => {
@@ -683,10 +694,14 @@ export const adjustCanvasWidth = (
     const widthBuffer = otherData.originalCanvasData.width - otherData.newLeft;
 
     // 障碍物判定
-    if (leftBuffer <= obstacleRight * canvasStyleScale) {
+    if (
+      leftBuffer - squeezingCanvasMaxWidth <=
+      obstacleRight * canvasStyleScale
+    ) {
       // TODO: 溢出边界等待修复
-      triggerCanvas.width = mainContainerWidth - obstacleRight;
-      triggerCanvas.left = obstacleRight;
+      triggerCanvas.width =
+        mainContainerWidth - obstacleRight - squeezingCanvasMaxWidth;
+      triggerCanvas.left = obstacleRight + squeezingCanvasMaxWidth;
 
       return {
         left: 0,
@@ -733,6 +748,12 @@ export const adjustCanvasWidth = (
       triggerCanvas.left = leftBuffer;
       triggerCanvas.width = widthBuffer;
       componentStyle.left = 0;
+
+      outherCanvas.forEach((item: CanvasData) => {
+        if (triggerCanvas.squeezing.includes(item.id)) {
+          item.left = leftBuffer - item.width;
+        }
+      });
       otherData.originalCanvasData.components.forEach((item: ComponentData) => {
         if (item.id !== otherData.componentId) {
           const component = triggerCanvas.components.find(
@@ -742,6 +763,7 @@ export const adjustCanvasWidth = (
           const left =
             item.style.left +
             (otherData.originalCanvasData.left - leftBuffer) / canvasStyleScale;
+
           component.style.left = left < 0 ? 0 : Math.round(left);
         }
       });

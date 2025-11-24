@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-11-10 10:31:27
  * @Description:
- * @LastEditTime: 2025-11-18 17:25:31
+ * @LastEditTime: 2025-11-24 14:56:05
  * @LastEditors: zhangzheng
  */
 /** 画布常量 */
@@ -34,6 +34,7 @@ export const SANDBOX_CONSTANTS = {
     obstacle: ["bottom", "right"], // 障碍物
     expansionDirection: "right",
     floatPosition: "left",
+    dragged: true,
   },
   leftTop: {
     id: "leftTop",
@@ -51,6 +52,7 @@ export const SANDBOX_CONSTANTS = {
     obstacle: ["right"],
     expansionDirection: "right",
     floatPosition: "leftTop",
+    dragged: true,
   },
   right: {
     id: "right",
@@ -64,10 +66,29 @@ export const SANDBOX_CONSTANTS = {
     componentGap: 10,
     layout: "vertical",
     borderRadius: 10,
-    squeezing: [], // 允许所有画布挤压
+    squeezing: ["rightBottom"], // 允许所有画布挤压
     obstacle: ["leftTop"],
     expansionDirection: "left",
     floatPosition: "right",
+    dock: ["rightBottom"],
+    dragged: true,
+  },
+  rightBottom: {
+    id: "rightBottom",
+    width: 100,
+    minWidth: 400,
+    height: 1080,
+    heightType: "auto",
+    top: 0,
+    left: 0,
+    components: [],
+    componentGap: 10,
+    layout: "vertical",
+    borderRadius: 10,
+    squeezing: [], // 允许所有画布挤压
+    obstacle: ["leftTop"],
+    expansionDirection: "left",
+    dragged: false,
   },
 };
 

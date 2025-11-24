@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-10-21 17:19:04
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-20 18:38:17
+ * @LastEditTime: 2025-11-24 14:56:13
  * @Description: 
 -->
 <template>
@@ -18,39 +18,42 @@
         :style="getPreviewAreaStyle()"
         @mousedown="handleMouseDown"
       >
-        <div
-          :class="ns.e('preview-area-item')"
-          v-for="canvasItem in editorDataStore.sandboxSheets[
-            editorDataStore.curSheetId
-          ].sandboxCanvas"
-          :key="canvasItem.id"
-          :ref="(domRef) => (canvasItemRefsMap[canvasItem.id] = domRef)"
-          @drop="handleComponentDrop"
-          :id="canvasItem.id"
-          :canvasId="canvasItem.id"
-          @dragover="handleComponentDragOver"
-          :style="getPreviewAreaItemStyle(canvasItem)"
-        >
-          <template v-if="editorDataStore.curSheetId == 'backgroud'">
-            <div class=""></div>
-          </template>
-          <template v-else>
-            <div
-              :class="ns.e('dragtips-area')"
-              :style="getDragTipsAreaStyle(canvasItem)"
-              :canvasId="canvasItem.id"
-              v-if="shouldShowDragTipsArea(canvasItem)"
-            ></div>
-            <FbEditorCanvasCore
-              class="canvas-core editor-main"
-              ref="canvasCoreRef"
-              :canvas-id="canvasItem.id"
-              @componnet-click="handleComponentsClick"
-              :components="canvasItem.components"
-              :canvas-style-data="canvasItem"
-            />
-          </template>
-        </div>
+        <template v-if="containerScaleUpdateKey">
+          <div
+            :class="ns.e('preview-area-item')"
+            v-for="canvasItem in editorDataStore.sandboxSheets[
+              editorDataStore.curSheetId
+            ].sandboxCanvas"
+            v-show="canvasItem.dragged"
+            :key="canvasItem.id"
+            :ref="(domRef) => (canvasItemRefsMap[canvasItem.id] = domRef)"
+            @drop="handleComponentDrop"
+            :id="canvasItem.id"
+            :canvasId="canvasItem.id"
+            @dragover="handleComponentDragOver"
+            :style="getPreviewAreaItemStyle(canvasItem)"
+          >
+            <template v-if="editorDataStore.curSheetId == 'backgroud'">
+              <div class=""></div>
+            </template>
+            <template v-else>
+              <div
+                :class="ns.e('dragtips-area')"
+                :style="getDragTipsAreaStyle(canvasItem)"
+                :canvasId="canvasItem.id"
+                v-if="shouldShowDragTipsArea(canvasItem)"
+              ></div>
+              <FbEditorCanvasCore
+                class="canvas-core editor-main"
+                ref="canvasCoreRef"
+                :canvas-id="canvasItem.id"
+                @componnet-click="handleComponentsClick"
+                :components="canvasItem.components"
+                :canvas-style-data="canvasItem"
+              />
+            </template>
+          </div>
+        </template>
       </div>
       <editorSheets />
     </div>
@@ -58,7 +61,14 @@
       v-if="isPreviewModeActive"
       v-memo="[isPreviewModeActive]"
       :data="editorDataStore.sandboxSheets[editorDataStore.curSheetId]"
-    />
+    >
+      <template #rightBottom>
+        <div>
+          <el-button>wwww</el-button>
+          <el-button>1111</el-button>
+        </div>
+      </template>
+    </FbSandboxPreview>
   </FbEditorLayout>
 </template>
 <script setup lang="ts">
@@ -235,6 +245,7 @@ const shouldShowDragTipsArea = (canvasItem: Partial<SandboxCanvas>) => {
 /**
  * 计算全局容器缩放比例（基于 sandboxCanvasStyle 的高度）
  */
+
 const calculateContainerScale = () => {
   if (!canvasContainerRef.value) return;
   containerScaleUpdateKey.value++;
@@ -283,6 +294,7 @@ watch(
 /**
  * 获取预览区域项的样式
  */
+
 const getPreviewAreaItemStyle = (
   canvasStyle: Partial<SandboxCanvas>
 ): Record<string, string> => {
@@ -340,7 +352,16 @@ const getPreviewAreaItemStyle = (
     editorDataStore.sandboxCanvasStatus === "idle"
   ) {
     itemLeft = actualContainerWidth - itemWidth * currentScale;
-    // Also update the source object if needed (be cautious with this)
+    const sandboxCanvas =
+      editorDataStore.sandboxSheets[editorDataStore.curSheetId].sandboxCanvas;
+    const dockCanvas = canvasStyle.dock;
+    dockCanvas &&
+      dockCanvas.forEach((dockCanvasItem) => {
+        if (!sandboxCanvas[dockCanvasItem].left) {
+          sandboxCanvas[dockCanvasItem].left =
+            itemLeft - sandboxCanvas[dockCanvasItem].width * currentScale;
+        }
+      });
     canvasStyle.left = itemLeft;
   }
 

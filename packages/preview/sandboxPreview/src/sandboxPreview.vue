@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-10-28 10:43:51
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-21 09:51:42
+ * @LastEditTime: 2025-11-24 14:55:39
  * @Description: 
 -->
 <template>
@@ -14,13 +14,14 @@
   >
     <div
       :class="ns.e('area-item')"
-      v-for="item in props.data.sandboxCanvas"
+      v-for="item in previewData.sandboxCanvas"
       :key="item.id"
       :id="item.id"
       :canvasId="item.id"
       v-memo="[refreshTrigger]"
       :style="getPreviewAreaItemStyle(item)"
     >
+      <slot :name="item.id" />
       <div
         v-for="componentItem in item.components"
         :key="item.id"
@@ -45,7 +46,15 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, nextTick, reactive, computed } from "vue";
+import {
+  ref,
+  onMounted,
+  onUnmounted,
+  nextTick,
+  reactive,
+  computed,
+  watch,
+} from "vue";
 import { useNamespace } from "@factverse-bi/hooks";
 import { clone } from "ramda";
 import { useThrottleFn } from "@vueuse/core";
@@ -71,6 +80,19 @@ const sandboxPreviewPanelRef = ref<HTMLDivElement>();
 
 const props = defineProps(sandboxPreviewProps);
 
+const previewData = ref();
+
+watch(
+  () => props.data,
+  () => {
+    previewData.value = clone(props.data);
+  },
+  {
+    deep: true,
+    immediate: true,
+  }
+);
+
 // 强制重新计算的触发器
 const refreshTrigger = ref<number>(0);
 
@@ -95,9 +117,9 @@ const getPreviewAreaItemStyle = (
   let top = clone(canvasItem.top);
 
   const relHeight =
-    containerHeight < props.data.sandboxCanvasStyle.height
+    containerHeight < previewData.value.sandboxCanvasStyle.height
       ? containerHeight
-      : props.data.sandboxCanvasStyle.height;
+      : previewData.value.sandboxCanvasStyle.height;
 
   if (canvasItem.heightType === "auto") {
     if (isUseWidthScale.value) {
@@ -116,7 +138,13 @@ const getPreviewAreaItemStyle = (
 
   if (canvasItem.floatPosition == "right") {
     left = containerWidth - width * scaleStatus.scale;
-    canvasItem.left = containerWidth - width * scaleStatus.scale;
+    if (canvasItem.dock) {
+      canvasItem.dock.forEach((dockItem) => {
+        previewData.value.sandboxCanvas[dockItem].left =
+          left -
+          previewData.value.sandboxCanvas[dockItem].width * scaleStatus.scale;
+      });
+    }
   }
 
   if (canvasItem.floatPosition == "leftTop" && canvasItem.isPositionLeftScale) {
@@ -140,12 +168,11 @@ const getPreviewAreaItemStyle = (
 const isUseWidthScale = computed<boolean>(() => {
   if (!sandboxPreviewPanelRef.value) return false;
   const containerWidth = sandboxPreviewPanelRef.value?.offsetWidth || 0;
-  const canvasAllWidth = Object.values(props.data.sandboxCanvas).reduce(
-    (acc: number, item: CanvasItem) => {
-      return acc + item.width;
-    },
-    0
-  );
+  const canvasAllWidth: any = Object.values(
+    previewData.value.sandboxCanvas
+  ).reduce((acc: number, item: CanvasItem) => {
+    return acc + item.width;
+  }, 0);
   return canvasAllWidth * scaleStatus.heightScale > containerWidth + 10;
 });
 
@@ -186,8 +213,8 @@ const triggerRecalculation = useThrottleFn(() => {
   const containerHeight = sandboxPreviewPanelRef.value.offsetHeight;
   const containerWidth = sandboxPreviewPanelRef.value?.offsetWidth || 0;
 
-  const standardHeight = props.data.sandboxCanvasStyle.height;
-  const standardWidth = props.data.sandboxCanvasStyle.width;
+  const standardHeight = previewData.value.sandboxCanvasStyle.height;
+  const standardWidth = previewData.value.sandboxCanvasStyle.width;
 
   if (containerHeight === standardHeight) {
     scaleStatus.heightScale = 1;

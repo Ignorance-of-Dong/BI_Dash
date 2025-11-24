@@ -30,6 +30,7 @@ export interface SandboxCanvas {
   floatPosition: "left" | "right" | "leftTop" | "none" | "bottom";
   isPositionLeftScale: boolean;
   components: ComponentItem[];
+  [key: string]: any;
 }
 
 // Defines the structure for the component templates passed in as props

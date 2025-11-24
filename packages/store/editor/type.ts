@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-11-07 18:13:48
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-20 10:11:39
+ * @LastEditTime: 2025-11-21 19:29:56
  * @Description:
  */
 
@@ -111,6 +111,8 @@ export interface CanvasItem {
   floatPosition: FloatPosition;
   isPositionLeftScale?: boolean;
   aligin?: string;
+  dragged?: boolean;
+  [key: string]: any;
 }
 
 /**
