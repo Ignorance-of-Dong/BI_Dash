@@ -1,8 +1,8 @@
 /*
  * @Author: xiaowei
  * @Date: 2025-11-04 11:32:53
- * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-20 14:07:13
+ * @LastEditors: yuanzengding
+ * @LastEditTime: 2025-11-30 14:08:25
  * @Description:
  */
 
@@ -12,6 +12,29 @@ import {
   FbInspectorButton,
   FbRoomList,
   FbText,
+  FbChart,
+  FbChartBar,
+  FbChartLine,
+  FbChartPie,
+  FbChartScatter,
+  FbInspectorCard,
+  FbInspectorD3Pie,
+  FbInspectorDevices,
+  FbInspectorEnergyEfficiency,
+  FbInspectorFooter,
+  FbInspectorInfo,
+  FbInspectorWorkType,
+  FbInspectorIntroduction,
+  FbInspectorConsumption,
+  FbInspectorStatistics,
+  FbInspectorTemperatureCooling,
+  FbInspectorList,
+  FbInspectorListV2,
+  FbInspectorProgress,
+  FbInspectorSpeed,
+  FbInspectorTab,
+  FbInspectorAlarm,
+  FbInspectorTemperature,
 } from "@factverse-bi/components";
 import { Plugin } from "vue";
 
@@ -26,6 +49,29 @@ export const componentList = [
   FbInspectorButton,
   FbFloorList,
   FbRoomList,
+  FbChart,
+  FbChartBar,
+  FbChartLine,
+  FbChartPie,
+  FbChartScatter,
+  FbInspectorCard,
+  FbInspectorD3Pie,
+  FbInspectorDevices,
+  FbInspectorEnergyEfficiency,
+  FbInspectorFooter,
+  FbInspectorInfo,
+  FbInspectorConsumption,
+  FbInspectorStatistics,
+  FbInspectorTemperatureCooling,
+  FbInspectorWorkType,
+  FbInspectorIntroduction,
+  FbInspectorList,
+  FbInspectorListV2,
+  FbInspectorProgress,
+  FbInspectorSpeed,
+  FbInspectorTab,
+  FbInspectorAlarm,
+  FbInspectorTemperature,
 ] as Plugin[];
 
 const componentsAboutCategory: any = [];
@@ -34,7 +80,7 @@ componentList.forEach((item: any) => {
   if (item.category) {
     const category = componentsAboutCategory.find(
       (componentsAboutCategoryItem) =>
-        componentsAboutCategoryItem === item.category
+        componentsAboutCategoryItem.category === item.category
     );
     if (category) {
       category.components.push(item.componentsInfo);

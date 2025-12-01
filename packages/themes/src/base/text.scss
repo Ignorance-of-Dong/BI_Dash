@@ -1,0 +1,18 @@
+@use "../mixins/mixins" as *;
+
+@include b(text) {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  @include e(title) {
+    font-size: 14px;
+    color: #6c757d;
+  }
+  @include e(center) {
+    font-size: 24px;
+    margin-top: 5px;
+    color: #303133;
+  }
+}

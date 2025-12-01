@@ -1,0 +1,97 @@
+@use "../mixins/mixins.scss" as *;
+
+$name: "inspector-info";
+
+@include b($name) {
+  height: 100%;
+  @include e(content) {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    padding: px-scale(20px) px-scale(10px);
+  }
+  @include e(tab) {
+    display: flex;
+    width: 100%;
+    height: px-scale(30px);
+    line-height: px-scale(30px);
+    margin-bottom: px-scale(10px);
+    span {
+      display: block;
+      font-weight: 400;
+      font-size: px-scale(14px);
+      height: px-scale(30px);
+      line-height: px-scale(30px);
+      color: rgba(102, 102, 102, 1);
+      background: rgba(255, 255, 255, 0.4);
+      flex: 1;
+      text-align: center;
+      cursor: pointer;
+      &:nth-of-type(2) {
+        border-left: 1px solid rgba(255, 255, 255, 0.5);
+        border-right: 1px solid rgba(255, 255, 255, 0.5);
+      }
+
+      &.is-active {
+        color: #fff;
+        background: linear-gradient(90deg, #289dda 0%, #58c6ff 100%);
+      }
+    }
+  }
+
+  @include e(content) {
+    &.info {
+      padding: 0 px-scale(16px);
+    }
+    &-info__item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 px-scale(24px);
+      font-size: px-scale(16px);
+      & + & {
+        margin-top: px-scale(12px);
+      }
+    }
+    &.type {
+      & > div {
+        background: rgba(255, 255, 255, 0.2);
+        padding: px-scale(8px) px-scale(16px);
+        & + div {
+          margin-top: px-scale(8px);
+        }
+      }
+    }
+    &-type__part-name {
+      font-size: px-scale(16px);
+      display: flex;
+      margin-bottom: px-scale(4px);
+      align-items: center;
+      & > span {
+        margin-left: px-scale(8px);
+      }
+    }
+    &-type__content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: px-scale(4px) px-scale(8px);
+      &-item {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        height: px-scale(56px);
+        background: rgba(255, 255, 255, 0.8);
+        border-radius: px-scale(2px);
+        & > span {
+          height: px-scale(14px);
+          line-height: px-scale(14px);
+          text-align: center;
+          font-size: px-scale(14px);
+          & + span {
+            margin-top: px-scale(4px);
+            color: rgba(40, 157, 218, 1);
+          }
+        }
+      }
+    }
+  }
+}

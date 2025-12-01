@@ -1,0 +1,76 @@
+@use "../mixins/mixins" as *;
+
+$name: "inspector-speed";
+
+@include b($name) {
+  position: relative;
+  width: 100%;
+  height: 40px;
+  color: #289dda;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  &::after {
+    content: "";
+    height: 40px;
+    background-image:
+      url("@factverse-bi/images/inspector/header/head.svg"),
+      url("@factverse-bi/images/inspector/header/before-speed.svg"),
+      url("@factverse-bi/images/inspector/header/after-speed.svg");
+    background-position:
+      top left,
+      11px 0px,
+      bottom right; /* 分别对应三张图的位置 */
+    background-size:
+      auto 40px,
+      40px 40px,
+      40px 40px; /* 分别控制大小 */
+    background-repeat: no-repeat, no-repeat, no-repeat; /* 分别设置重复方式 */
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  &::before {
+    position: absolute;
+    content: "";
+    top: 0;
+    left: 51px;
+    right: 40px;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.8);
+    box-shadow: 0px 0px 20px 0px rgba(255, 255, 255, 0.05) inset;
+
+    backdrop-filter: blur(8px);
+  }
+  @include e(title) {
+    margin-left: 32px;
+    font-size: 16px;
+  }
+  $color: #289dda;
+  .el-radio-group {
+    margin-right: 16px;
+    .el-radio__inner {
+      display: none;
+    }
+    .el-radio__label {
+      padding: 0 32px;
+      color: $color;
+    }
+    .el-radio--small {
+      border-color: transparent;
+      margin-right: 0;
+      padding: 0;
+      background-color: #fff;
+      & + .el-radio--small {
+        margin-left: 8px;
+      }
+      &.is-checked {
+        background-color: $color;
+        .el-radio__label {
+          color: #fff;
+        }
+      }
+    }
+  }
+}

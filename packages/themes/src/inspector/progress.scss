@@ -1,0 +1,40 @@
+@use "../mixins/mixins" as *;
+
+$name: "inspector-progress";
+
+@include b($name) {
+  padding: px-scale(30px) px-scale(40px);
+  @include e(list-item) {
+    height: px-scale(34px);
+    & + & {
+      margin-top: px-scale(12px);
+    }
+    &--content {
+      color: #666666;
+      font-weight: 400;
+      font-size: px-scale(14px);
+      display: flex;
+      .spacer {
+        flex: 1;
+      }
+    }
+    &--progress {
+      margin-top: px-scale(8px);
+      width: 100%;
+      height: px-scale(6px);
+      border-radius: px-scale(3px);
+      background-color: #d9d9d9;
+      position: relative;
+      &::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        border-radius: px-scale(3px);
+        width: px-scale(var(--value, 0%));
+        background-image: linear-gradient(to right, var(--bg-color-0) 0%, var(--bg-color-1) 100%);
+      }
+    }
+  }
+}

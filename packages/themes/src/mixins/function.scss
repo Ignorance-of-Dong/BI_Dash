@@ -86,3 +86,8 @@
   // @debug $name;
   @return $name;
 }
+
+$scale: var(--scale, 1);
+@function px-scale($value) {
+  @return calc($value * $scale);
+}

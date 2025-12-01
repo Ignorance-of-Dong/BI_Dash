@@ -1,0 +1,55 @@
+@use "../mixins/mixins" as *;
+
+$name: "inspector-energy-efficiency";
+
+@include b($name) {
+  height: 100%;
+  @include e(container) {
+    height: 100%;
+    padding: 0 px-scale(16px);
+  }
+  @include e(chart) {
+    height: calc(100% - px-scale(52px) - px-scale(34px));
+  }
+  @include e(info) {
+    height: calc(100% - px-scale(52px) - px-scale(34px));
+    font-size: px-scale(14px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    width: 100%;
+    margin-bottom: px-scale(34px);
+    height: px-scale(52px);
+    color: rgba(102, 102, 102, 1);
+    font-family: Source Han Sans CN;
+    font-weight: 700;
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: px-scale(10px);
+      width: px-scale(1px);
+      height: px-scale(52px);
+      display: block;
+      border-left: 1px dashed rgba(255, 255, 255, 1);
+    }
+  }
+  @include e(info-item) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    span {
+      &:nth-of-type(1) {
+        margin-left: px-scale(24px);
+      }
+      &:nth-of-type(2) {
+        margin-right: px-scale(40px);
+      }
+    }
+    &:nth-of-type(2) {
+      // 虚线
+      border-bottom: 1px dashed rgba(255, 255, 255, 1);
+    }
+  }
+}

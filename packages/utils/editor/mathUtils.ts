@@ -1,12 +1,12 @@
 /*
  * @Author: zhangzheng
  * @Date: 2025-09-29 16:13:34
- * @LastEditors: zhangzheng
- * @LastEditTime: 2025-10-29 10:52:14
+ * @LastEditors: yuanzengding
+ * @LastEditTime: 2025-11-21 10:47:47
  * @Description:
  */
 
-import { divide, multiply, floor } from "mathjs";
+import { divide, multiply } from "ramda";
 
 /**
  * 根据缩放比例调整样式数值
@@ -28,7 +28,7 @@ export function changeStyleWithScale(value, scale) {
   const scaleRatio = divide(parseInt(scale + ""), 100);
 
   // 计算缩放后的值并向下取整
-  return floor(multiply(value, scaleRatio));
+  return Math.floor(multiply(value, scaleRatio));
 }
 
 export function toPercent(val) {

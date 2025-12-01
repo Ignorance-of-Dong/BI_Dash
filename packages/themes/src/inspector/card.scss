@@ -1,0 +1,65 @@
+@use "../mixins/mixins" as *;
+
+$name: "inspector-card";
+// @function px-scale($value) {
+//   @return calc($value * $scale);
+// }
+@include b($name) {
+  height: 100%;
+  @include e(header) {
+    height: px-scale(36px);
+    position: relative;
+    margin-bottom: px-scale(4px);
+    @include e(header-title) {
+      font-size: px-scale(16px);
+      height: px-scale(36px);
+      line-height: px-scale(36px);
+      padding: 0 px-scale(28px);
+      font-weight: 700;
+      color: #289dda;
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+    @include e(header-background) {
+      height: px-scale(36px);
+      background-image:
+        url("@factverse-bi/images/inspector/header/head.svg"), url("@factverse-bi/images/inspector/header/before.svg"),
+        url("@factverse-bi/images/inspector/header/after.svg");
+      background-position:
+        top left,
+        px-scale(11px) 0px,
+        bottom right; /* 分别对应三张图的位置 */
+      background-size:
+        auto px-scale(36px),
+        px-scale(36px) px-scale(36px),
+        px-scale(36px) px-scale(36px); /* 分别控制大小 */
+      background-repeat: no-repeat, no-repeat, no-repeat; /* 分别设置重复方式 */
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+
+      &::before {
+        position: absolute;
+        content: "";
+        top: 0;
+        left: px-scale(47px);
+        right: px-scale(36px);
+        bottom: 0;
+        background-image: url("@factverse-bi/images/inspector/header/middle.svg");
+        background-repeat: repeat;
+        background-size: px-scale(36px) auto;
+        z-index: 0;
+      }
+    }
+  }
+  @include e(body) {
+    background: rgba(255, 255, 255, 0.5);
+    box-shadow: 0px 0px 20px 0px rgba(255, 255, 255, 0.1) inset;
+    backdrop-filter: blur(8px);
+    height: calc(100% - px-scale(39px));
+    width: calc(100% - px-scale(12px));
+    margin-left: px-scale(12px);
+    border-radius: px-scale(2px);
+  }
+}

@@ -44,9 +44,7 @@ defineOptions({
   category: "base",
   componentsInfo: {
     component: "FbImage",
-    name: "image",
-    label: "image",
-    editing: false,
+    name: "FbImage",
     icon: "icon-video",
     x: 1,
     y: 1,

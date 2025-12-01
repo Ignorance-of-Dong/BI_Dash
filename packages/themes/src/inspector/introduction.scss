@@ -1,0 +1,49 @@
+@use "../mixins/mixins" as *;
+
+$name: "inspector-introduction";
+
+@include b($name) {
+  @include e(body) {
+    padding: px-scale(20px) px-scale(40px);
+  }
+  @include e(body-item) {
+    display: flex;
+    align-items: center;
+    height: px-scale(40px);
+    & + div {
+      margin-top: px-scale(20px);
+    }
+    & img {
+      width: px-scale(40px);
+      height: px-scale(40px);
+    }
+  }
+  @include e(body-item_content) {
+    position: relative;
+    margin-left: px-scale(12px);
+    font-size: px-scale(14px);
+    display: flex;
+    align-items: center;
+
+    color: rgba(40, 157, 218, 1);
+    font-weight: 700;
+    svg {
+      width: px-scale(5px);
+      height: px-scale(5px);
+      filter: drop-shadow(0px 0px px-scale(4px) rgba(253, 189, 0, 1))
+        drop-shadow(0px 0px px-scale(10px) rgba(253, 197, 0, 1));
+    }
+  }
+  @include e(body-item_label) {
+    margin-left: px-scale(8px);
+    margin-right: px-scale(16px);
+  }
+  @include e(body-item_value) {
+    color: rgba(102, 102, 102, 1);
+  }
+  @include e(body-item_unit) {
+    color: rgba(102, 102, 102, 1);
+    margin-left: px-scale(16px);
+    font-weight: 400;
+  }
+}

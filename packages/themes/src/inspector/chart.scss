@@ -1,0 +1,7 @@
+@use "../mixins/mixins" as *;
+
+$name: "inspector-card";
+
+@include b($name) {
+  height: 100%;
+}

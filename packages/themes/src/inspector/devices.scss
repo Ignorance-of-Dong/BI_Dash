@@ -1,0 +1,71 @@
+@use "../mixins/mixins" as *;
+
+$name: "inspector-devices-card";
+
+@include b($name) {
+  @include e(body) {
+    padding: px-scale(10px) px-scale(16px);
+    .el-table {
+      font-size: px-scale(12px);
+      --el-table-text-color: rgba(102, 102, 102, 1);
+      --el-table-header-bg-color: transparent;
+      --el-table-tr-bg-color: transparent;
+      --el-table-bg-color: transparent;
+      --el-table-row-hover-bg-color: transparent;
+      --el-table-border: none;
+      --el-table-border-color: transparent;
+      .el-table__cell {
+        padding: px-scale(7px) 0;
+      }
+      .cell {
+        padding: 0;
+        height: px-scale(18px);
+        line-height: px-scale(18px);
+      }
+      .el-table__body-wrapper {
+        .el-table__row {
+          &:nth-of-type(even) {
+            background: linear-gradient(
+              90deg,
+              rgba(30, 140, 235, 0.0001) 0%,
+              rgba(30, 140, 235, 0.598995) 50%,
+              rgba(30, 140, 235, 0.0001) 100%
+            );
+          }
+        }
+      }
+      .el-table__header-wrapper {
+        thead {
+          background: linear-gradient(
+            90deg,
+            rgba(8, 139, 255, 0.0001) 0%,
+            rgba(8, 139, 255, 0.200284) 52.68%,
+            rgba(8, 139, 255, 0.0001) 100%
+          );
+          position: relative;
+          &::before,
+          &::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            display: block;
+            height: 1px;
+            background: linear-gradient(
+              90deg,
+              rgba(30, 140, 235, 0.0001) 0%,
+              rgba(30, 140, 235, 0.598995) 50.86%,
+              rgba(30, 140, 235, 0.0001) 100%
+            );
+          }
+          &::before {
+            top: 0;
+          }
+          &::after {
+            bottom: 0;
+          }
+        }
+      }
+    }
+  }
+}

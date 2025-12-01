@@ -1,0 +1,53 @@
+@use "../mixins/mixins" as *;
+
+$name: "inspector-list";
+
+@include b($name) {
+  @include e(item) {
+    cursor: pointer;
+    position: relative;
+    height: px-scale(48px);
+    line-height: px-scale(47px);
+    background: url("@factverse-bi/images/inspector/header/head.svg") no-repeat;
+    background-size: px-scale(11px) px-scale(36px);
+    background-position: left center;
+    text-indent: px-scale(51px);
+    font-weight: 500;
+    color: rgba(40, 157, 218, 1);
+    font-size: px-scale(14px);
+    &::before {
+      z-index: -1;
+      position: absolute;
+      content: "";
+      top: 0;
+      left: px-scale(15px);
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.5);
+      box-shadow: 0px 0px 20px 0px rgba(255, 255, 255, 0.15) inset;
+      backdrop-filter: blur(8px);
+      border-radius: px-scale(2px);
+    }
+    &::after {
+      z-index: -1;
+      position: absolute;
+      content: "";
+      top: 0;
+      left: px-scale(15px);
+      right: 0;
+      bottom: 0;
+      background-image:
+        url("@factverse-bi/images/inspector/local.svg"), url("@factverse-bi/images/inspector/double-right.svg");
+      background-repeat: no-repeat, no-repeat;
+      background-size:
+        px-scale(16px) auto,
+        px-scale(20px) auto;
+      background-position:
+        px-scale(16px) center,
+        calc(100% - px-scale(16px)) center;
+    }
+    & + & {
+      margin-top: px-scale(4px);
+    }
+  }
+}

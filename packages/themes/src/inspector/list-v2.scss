@@ -1,0 +1,125 @@
+@use "../mixins/mixins" as *;
+
+$name: "inspector-list-v2";
+
+@include b($name) {
+  @include e(header) {
+    height: px-scale(36px);
+    position: relative;
+    margin-bottom: px-scale(4px);
+    @include e(header-title) {
+      font-size: px-scale(16px);
+      height: px-scale(36px);
+      line-height: px-scale(36px);
+      padding: 0 px-scale(28px);
+      font-weight: 700;
+      color: #289dda;
+      z-index: 100;
+      position: relative;
+    }
+    @include e(header-background) {
+      height: px-scale(36px);
+      background-image:
+        url("@factverse-bi/images/inspector/header/head.svg"), url("@factverse-bi/images/inspector/header/before.svg"),
+        url("@factverse-bi/images/inspector/header/after.svg");
+      background-position:
+        top left,
+        px-scale(11px) 0px,
+        bottom right; /* 分别对应三张图的位置 */
+      background-size:
+        auto px-scale(36px),
+        px-scale(36px) px-scale(36px),
+        px-scale(36px) px-scale(36px); /* 分别控制大小 */
+      background-repeat: no-repeat, no-repeat, no-repeat; /* 分别设置重复方式 */
+      position: absolute;
+      inset: 0;
+
+      &::before {
+        position: absolute;
+        content: "";
+        top: 0;
+        left: px-scale(47px);
+        right: px-scale(36px);
+        bottom: 0;
+        background-image: url("@factverse-bi/images/inspector/header/middle.svg");
+        background-repeat: repeat;
+      }
+    }
+  }
+  @include e(body) {
+    background: rgba(255, 255, 255, 0.5);
+    box-shadow: 0px 0px 20px 0px rgba(255, 255, 255, 0.1) inset;
+    backdrop-filter: blur(8px);
+    height: px-scale(calc(100% - 39px));
+    width: px-scale(calc(100% - 12px));
+    margin-left: px-scale(12px);
+    border-radius: px-scale(2px);
+  }
+  @include e(item) {
+    margin-top: px-scale(4px);
+    max-width: calc(100% - px-scale(12px));
+    border-radius: px-scale(4px);
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(8px);
+    position: relative;
+    margin-left: px-scale(12px);
+    padding: px-scale(16px) px-scale(12px);
+    display: flex;
+    &::before {
+      content: "";
+      position: absolute;
+      top: px-scale(4px);
+      left: px-scale(4px);
+      width: px-scale(10px);
+      height: px-scale(10px);
+      display: block;
+      background-image: url("@factverse-bi/images/inspector/triangle.svg");
+      background-size: cover;
+      background-repeat: no-repeat;
+    }
+    &::after {
+      content: "";
+      position: absolute;
+      bottom: px-scale(4px);
+      right: px-scale(4px);
+      width: px-scale(10px);
+      height: px-scale(10px);
+      display: block;
+      background-image: url("@factverse-bi/images/inspector/triangle.svg");
+      background-size: cover;
+      background-repeat: no-repeat;
+      transform: rotate(180deg);
+    }
+  }
+  @include e(item-index) {
+    width: px-scale(20px);
+    height: px-scale(20px);
+    line-height: px-scale(20px);
+    border-radius: px-scale(4px);
+    background: #289dda;
+    color: #ffffff;
+    font-weight: 400;
+    font-size: px-scale(12px);
+    text-align: center;
+    margin-right: px-scale(12px);
+  }
+  @include e(item-info) {
+    color: #666666;
+    font-weight: 400;
+    font-size: px-scale(14px);
+    flex: 1;
+
+    & > div {
+      height: px-scale(18px);
+      line-height: px-scale(18px);
+      display: flex;
+      align-items: center;
+      & > span:nth-of-type(2) {
+        flex: 1;
+      }
+      & + div {
+        margin-top: px-scale(12px);
+      }
+    }
+  }
+}

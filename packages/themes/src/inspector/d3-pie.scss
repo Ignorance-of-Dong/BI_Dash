@@ -1,0 +1,7 @@
+@use "../mixins/mixins" as *;
+
+$name: "inspector-D3-pie-card";
+
+@include b($name) {
+  height: 100%;
+}

@@ -1,23 +1,33 @@
 <!--
  * @Author: xiaowei
  * @Date: 2025-11-04 16:17:25
- * @LastEditors: xiaowei
- * @LastEditTime: 2025-11-04 16:31:08
+ * @LastEditors: yuanzengding
+ * @LastEditTime: 2025-11-21 10:18:04
  * @Description: 
 -->
 <template>
-  <div :class="ns.b()">
-    <slot>
-      {{ text }}
-    </slot>
-  </div>
+  <button :class="ns.b()">
+    <span>
+      <slot>
+        {{ config.text }}
+      </slot>
+    </span>
+  </button>
 </template>
 <script setup lang="ts">
 import { useNamespace } from "@factverse-bi/hooks";
 import { inspectorButtonProps } from "./type";
+import "../style/index";
+import { createConfig } from "@factverse-bi/utils/config";
 
 defineOptions({
-  name: "FbButtonImage",
+  name: "FbInspectorButton",
+  ...createConfig({
+    category: "inspector",
+    name: "按钮",
+    component: "FbInspectorButton",
+    icon: "icon-video",
+  }),
 });
 
 const props = defineProps(inspectorButtonProps);
