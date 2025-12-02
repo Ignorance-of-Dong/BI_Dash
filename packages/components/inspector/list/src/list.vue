@@ -1,12 +1,13 @@
 <!--
  * @Author: xiaowei
  * @Date: 2025-11-04 16:17:25
- * @LastEditors: yuanzengding
- * @LastEditTime: 2025-11-25 14:50:24
+ * @LastEditors: zhangzheng
+ * @LastEditTime: 2025-12-01 18:10:20
  * @Description: 
 -->
 <template>
   <div :class="ns.b()">
+    {{ console.log(data) }}
     <template v-for="(item, index) in data">
       <div :class="ns.e('item')" @click="handleClick(item)">
         {{ item.name }}

@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-09-29 15:57:43
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-20 10:10:12
+ * @LastEditTime: 2025-11-28 10:04:20
  * @Description: 编辑器画布核心组件 - 负责渲染画布和组件
 -->
 
@@ -28,12 +28,10 @@
       :class="getShapeClassList(componentItem)"
     >
       <component
+        :editing="editorDataStore.curComponent?.id == componentItem.id"
         :is="componentItem.component"
         :id="getComponentElementId(componentItem.id)"
-        :scale="
-          editorDataStore.sandboxSheets[editorDataStore.curSheetId]
-            .sandboxCanvasStyle.scale
-        "
+        :scale="currentSheet.sandboxCanvasStyle.scale"
         :config="componentItem.config"
         :style="getComponentStyle(componentItem.style)"
         :element="componentItem"
@@ -69,6 +67,26 @@ import type {
 } from "@factverse-bi/store/editor/type";
 import "../style";
 const ns = useNamespace("editor-canvas");
+
+defineOptions({
+  name: "FbEditorCanvasCore",
+});
+
+const currentSpaceId = computed(() => {
+  return editorDataStore.curSpacesId;
+});
+
+const currentSheetId = computed(() => {
+  if (!editorDataStore.spaces) return "";
+  return editorDataStore.spaces[currentSpaceId.value].sandbox.curSheetId;
+});
+
+const currentSheet = computed(() => {
+  if (!editorDataStore.spaces) return null;
+  return editorDataStore.spaces[currentSpaceId.value].sandbox.sandboxSheets[
+    currentSheetId.value
+  ];
+});
 
 // Props 定义
 const props = defineProps(editorCanvasCoreProps);
@@ -132,9 +150,7 @@ const getShapeStyle = (componentItem: ComponentData): ShapeStyle => {
   // 如果是沙盒模式，需要应用 sandboxCanvasStyle 缩放比例
   if (editorDataStore.mode === "sandbox") {
     // 使用 sandboxCanvasStyle 中的缩放比例
-    const sandboxScale =
-      editorDataStore.sandboxSheets[editorDataStore.curSheetId]
-        .sandboxCanvasStyle.scale || 1;
+    const sandboxScale = currentSheet.value.sandboxCanvasStyle.scale || 1;
     const scaledStyle: ShapeStyle = { ...baseStyle };
     for (const styleKey in componentItem.style) {
       if (NEED_UNIT.includes(styleKey)) {

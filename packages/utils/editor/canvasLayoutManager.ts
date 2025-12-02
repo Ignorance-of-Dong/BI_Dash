@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-10-22 17:22:01
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-24 10:53:39
+ * @LastEditTime: 2025-11-27 16:42:07
  * @Description: 组件位置校正和重叠检测工具函数
  */
 
@@ -535,13 +535,24 @@ export const adjustCanvasWidth = (
   | void => {
   if (!otherData) return;
   const editorDataStore = useEditorDataStore();
-  const sandboxCanvas =
-    editorDataStore.sandboxSheets[editorDataStore.curSheetId].sandboxCanvas;
+  if (!editorDataStore.spaces) return;
+
+  const currentSheetId =
+    editorDataStore.spaces[editorDataStore.curSpacesId].sandbox.curSheetId;
+  const sandboxCanvas: {
+    [key: string]: CanvasData;
+  } =
+    editorDataStore.spaces[editorDataStore.curSpacesId].sandbox.sandboxSheets[
+      currentSheetId
+    ].sandboxCanvas;
+
+  const currentSheet =
+    editorDataStore.spaces[editorDataStore.curSpacesId].sandbox.sandboxSheets[
+      currentSheetId
+    ];
 
   // 获取缩放比例
-  const canvasStyleScale =
-    editorDataStore.sandboxSheets[editorDataStore.curSheetId].sandboxCanvasStyle
-      ?.scale || 1;
+  const canvasStyleScale = currentSheet.sandboxCanvasStyle?.scale || 1;
   const mainContainer =
     editorDataStore.editorMap[triggerCanvas.id]?.parentElement?.parentElement;
   const mainContainerWidth = Math.round(

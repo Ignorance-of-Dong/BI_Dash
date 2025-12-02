@@ -2,9 +2,12 @@
  * @Author: zhangzheng
  * @Date: 2025-11-10 10:31:27
  * @Description:
- * @LastEditTime: 2025-11-24 14:56:05
+ * @LastEditTime: 2025-11-26 16:40:18
  * @LastEditors: zhangzheng
  */
+
+import { clone } from "ramda";
+
 /** 画布常量 */
 export const CANVAS_CONSTANTS = {
   /** 默认画布ID */
@@ -141,3 +144,24 @@ export const NEED_UNIT = [
   "paddingRight",
   "borderRadius",
 ];
+
+export const BASE_SPACER_DATA = {
+  name: "Root",
+  backgroundUrl: "",
+  sandbox: {
+    sandboxCanvasSnapshot: {},
+    sandboxCanvasStatus: "idle",
+    sandboxCanvasSnapshotIndex: {},
+    curSheetId: "",
+    sandboxSheets: {},
+  },
+};
+
+export const BASE_SHEETS = {
+  id: "",
+  name: "Sheet 1",
+  isEdit: false,
+  backgroundUrl: "",
+  sandboxCanvas: clone(SANDBOX_CONSTANTS),
+  sandboxCanvasStyle: clone(SANDBOX_CANVAS_STYLE),
+};

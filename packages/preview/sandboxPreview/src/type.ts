@@ -2,17 +2,27 @@
  * @Author: zhangzheng
  * @Date: 2025-11-10 18:58:58
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-19 15:13:33
+ * @LastEditTime: 2025-12-01 18:03:16
  * @Description:
  */
 
 import { buildProps } from "@factverse-bi/utils";
 import type { ExtractPropTypes, PropType, CSSProperties } from "vue";
-import type { SandboxSheet } from "@factverse-bi/store/editor/type";
+import type { SpacesType } from "@factverse-bi/store/editor/type";
 
 export const sandboxPreviewProps = buildProps({
   data: {
-    type: Object as PropType<SandboxSheet>,
+    type: Object as PropType<{
+      [key: string]: SpacesType;
+    }>,
+    required: true,
+  },
+  spaceId: {
+    type: String,
+    required: true,
+  },
+  bigSpaceId: {
+    type: String,
     required: true,
   },
 } as const);

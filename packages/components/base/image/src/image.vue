@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-09-29 16:11:16
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-20 11:49:44
+ * @LastEditTime: 2025-12-01 16:16:44
  * @Description:  
 -->
 <template>
@@ -32,7 +32,7 @@ import { Plus } from "@element-plus/icons-vue";
 import { imageProps } from "./type";
 import "@factverse-bi/themes/src/base/image.scss";
 import { useNamespace } from "@factverse-bi/hooks";
-import { BASE_STYLE } from "@factverse-bi/constants/editor";
+import { createConfig } from "@factverse-bi/utils/config";
 
 const ns = useNamespace("image");
 
@@ -41,25 +41,11 @@ const ns = useNamespace("image");
 const props = defineProps(imageProps);
 defineOptions({
   name: "FbImage",
-  category: "base",
-  componentsInfo: {
-    component: "FbImage",
+  ...createConfig({
+    category: "base",
     name: "FbImage",
     icon: "icon-video",
-    x: 1,
-    y: 1,
-    sizeX: 36,
-    sizeY: 14,
-    style: {
-      width: 600,
-      height: 300,
-      ...BASE_STYLE,
-    },
-    config: {
-      imageUrl: "",
-      adaptation: "adaptation",
-    },
-  },
+  }),
 });
 const imageAdapter = computed(() => {
   const style = {

@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-09-25 19:12:54
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-20 14:57:41
+ * @LastEditTime: 2025-11-27 16:40:59
  * @Description:
  */
 import { defineStore } from "pinia";
@@ -61,6 +61,8 @@ export const useEditorDataStore = defineStore("editorData", {
         sheet1: -1,
         sheet2: -1,
       },
+      spaces: null,
+      curSpacesId: "",
       sandboxSheets: {
         sheet1: {
           id: "sheet1",
@@ -84,14 +86,23 @@ export const useEditorDataStore = defineStore("editorData", {
     };
   },
   actions: {
+    setSpaces(spacesCanvas) {
+      this.spaces = spacesCanvas;
+    },
+    setCurSpacesId(id) {
+      this.curSpacesId = id;
+    },
     deleteSandboxSheets(sheetId) {
-      delete this.sandboxSheets[sheetId];
+      if (!this.spaces) return;
+      delete this.spaces[this.curSpacesId].sandbox.sandboxSheets[sheetId];
     },
     addSandboxSheets(sheet) {
-      this.sandboxSheets[sheet.id] = sheet;
+      if (!this.spaces) return;
+      this.spaces[this.curSpacesId].sandbox.sandboxSheets[sheet.id] = sheet;
     },
     setCurSheetId(id: string): void {
-      this.curSheetId = id;
+      if (!this.spaces) return;
+      this.spaces[this.curSpacesId].sandbox.curSheetId = id;
     },
     recordSandboxSnapshot(): void {
       if (this.mode === "sandbox") {
@@ -145,9 +156,12 @@ export const useEditorDataStore = defineStore("editorData", {
       component,
       canvasId,
     }: AddSandboxComponentParams): void {
-      this.sandboxSheets[this.curSheetId].sandboxCanvas[
-        canvasId
-      ].components.push(component);
+      if (!this.spaces) return;
+
+      const curSheetId = this.spaces[this.curSpacesId].sandbox.curSheetId;
+      this.spaces[this.curSpacesId].sandbox.sandboxSheets[
+        curSheetId
+      ].sandboxCanvas[canvasId].components.push(component);
     },
 
     setDragStatus(status: DragStatus = "idle", canvasId?: string): void {
@@ -164,16 +178,30 @@ export const useEditorDataStore = defineStore("editorData", {
     },
 
     setContainerScale(value: number): void {
-      this.sandboxSheets[this.curSheetId].sandboxCanvasStyle.scale = value;
+      if (!this.spaces) return;
+
+      const curSheetId = this.spaces[this.curSpacesId].sandbox.curSheetId;
+      this.spaces[this.curSpacesId].sandbox.sandboxSheets[
+        curSheetId
+      ].sandboxCanvasStyle.scale = value;
     },
 
     setContainerHeightScale(value: number): void {
-      this.sandboxSheets[this.curSheetId].sandboxCanvasStyle.heightScale =
-        value;
+      if (!this.spaces) return;
+
+      const curSheetId = this.spaces[this.curSpacesId].sandbox.curSheetId;
+      this.spaces[this.curSpacesId].sandbox.sandboxSheets[
+        curSheetId
+      ].sandboxCanvasStyle.heightScale = value;
     },
 
     setContainerWidthScale(value: number): void {
-      this.sandboxSheets[this.curSheetId].sandboxCanvasStyle.widthScale = value;
+      if (!this.spaces) return;
+
+      const curSheetId = this.spaces[this.curSpacesId].sandbox.curSheetId;
+      this.spaces[this.curSpacesId].sandbox.sandboxSheets[
+        curSheetId
+      ].sandboxCanvasStyle.widthScale = value;
     },
 
     setComponentData(componentData: ComponentData[] = []): void {
@@ -234,6 +262,9 @@ export const useEditorDataStore = defineStore("editorData", {
       } else {
         this.curComponent[fieldsType][key] = value;
       }
+    },
+    updateSheetStyle(type, value) {
+      console.log(type, value);
     },
   },
 });

@@ -15,11 +15,11 @@ import "element-plus/dist/index.css";
 import "./assets/main.css";
 
 import FactVerseBI from "factverse-bi";
-import { setupCustomComponent } from "./views/editor/cursorComponent";
+// import { setupCustomComponent } from "./views/editor/cursorComponent";
 // import image from "@factverse-bi/components/base/image";
 
 const app = createApp(App);
-setupCustomComponent(app);
+// setupCustomComponent(app);
 app.use(createPinia());
 app.use(router);
 app.use(ElementPlus);

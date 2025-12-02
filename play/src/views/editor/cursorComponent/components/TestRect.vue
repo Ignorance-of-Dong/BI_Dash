@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-10-13 16:10:01
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-10-23 17:27:57
+ * @LastEditTime: 2025-12-01 17:00:04
  * @Description: 
 -->
 
@@ -13,7 +13,7 @@
 </template>
 
 <script setup>
-import Chart from "./Chart.vue";
+// import Chart from "./Chart.vue";
 const props = defineProps({
   width: {
     type: Number,

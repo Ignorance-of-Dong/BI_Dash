@@ -1,0 +1,11 @@
+{
+  "name": "@factverse-bi/eslint-config",
+  "version": "0.0.1",
+  "description": "ESLint Config for FactVerse BI",
+  "license": "MIT",
+  "main": "index.js",
+  "files": [
+    "index.js"
+  ]
+}
+

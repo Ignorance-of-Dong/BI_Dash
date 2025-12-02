@@ -14,7 +14,12 @@
   @include e(canvas-item) {
     position: absolute;
   }
+  @include e(canvas-wrapper) {
+    width: 100%;
+    height: 100%;
+    position: relative;
 
+  }
   @include e(canvas-container) {
     width: 100%;
     height: 100%;
@@ -44,11 +49,12 @@
 
   @include e(preview-area) {
     width: 100%;
-    flex:1;
+    height: 100%;
     background-repeat: no-repeat;
     background-size: 100% auto; // 以宽度为基础，保持比例缩放
     background-position: center center; // 上下左右居中
     overflow: hidden;
+    position: relative;
   }
 
   @include e(preview-area-item) {

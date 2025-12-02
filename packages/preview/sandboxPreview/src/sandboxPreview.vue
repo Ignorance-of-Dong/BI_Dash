@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-10-28 10:43:51
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-24 14:55:39
+ * @LastEditTime: 2025-12-02 15:33:33
  * @Description: 
 -->
 <template>
@@ -14,11 +14,11 @@
   >
     <div
       :class="ns.e('area-item')"
-      v-for="item in previewData.sandboxCanvas"
+      v-for="item in curSandboxSheets?.sandboxCanvas || []"
       :key="item.id"
       :id="item.id"
       :canvasId="item.id"
-      v-memo="[refreshTrigger]"
+      v-memo="[refreshTrigger, spaceLevelId]"
       :style="getPreviewAreaItemStyle(item)"
     >
       <slot :name="item.id" />
@@ -40,6 +40,7 @@
           :config="componentItem.config"
           :componentId="componentItem.componentId"
           :scale="scaleStatus.scale"
+          :bigSpaceId="bigSpaceId"
         />
       </div>
     </div>
@@ -59,7 +60,6 @@ import { useNamespace } from "@factverse-bi/hooks";
 import { clone } from "ramda";
 import { useThrottleFn } from "@vueuse/core";
 import { NEED_UNIT } from "@factverse-bi/constants/editor";
-import "@factverse-bi/themes/src/preview/sandboxPreview.scss";
 import { getShapeItemStyle } from "@factverse-bi/utils/editor/styleGenerator";
 import {
   sandboxPreviewProps,
@@ -73,14 +73,14 @@ import type {
   CanvasItem,
   ComponentData,
 } from "@factverse-bi/store/editor/type";
-
+import { useSpaceObjectStore } from "@factverse-bi/store/inspector";
 const ns = useNamespace("sandbox-preview");
 
 const sandboxPreviewPanelRef = ref<HTMLDivElement>();
 
 const props = defineProps(sandboxPreviewProps);
 
-const previewData = ref();
+const previewData = ref<any>(null);
 
 watch(
   () => props.data,
@@ -88,10 +88,35 @@ watch(
     previewData.value = clone(props.data);
   },
   {
-    deep: true,
     immediate: true,
   }
 );
+const spaceObjectStore = useSpaceObjectStore();
+
+const spaceLevelId = ref(0);
+watch(
+  () => spaceObjectStore.currentLevelId,
+  (id) => {
+    spaceLevelId.value = spaceObjectStore.SpaceObjectMap[id]?.level || 0;
+    console.log(spaceObjectStore.SpaceObjectMap, id);
+
+    console.log(id, spaceObjectStore.SpaceObjectMap[id]?.level);
+  },
+  {
+    immediate: true,
+  }
+);
+
+const curSandboxSheets = computed(() => {
+  if (previewData.value) {
+    const curSheetId = previewData.value[spaceLevelId.value].sandbox.curSheetId;
+    return previewData.value[spaceLevelId.value].sandbox.sandboxSheets[
+      curSheetId
+    ];
+  } else {
+    return null;
+  }
+});
 
 // 强制重新计算的触发器
 const refreshTrigger = ref<number>(0);
@@ -102,9 +127,7 @@ const scaleStatus = reactive<ScaleStatus>({
   heightScale: 1,
 });
 
-const getPreviewAreaItemStyle = (
-  canvasItem: CanvasItem
-): PreviewAreaItemStyle => {
+const getPreviewAreaItemStyle = (canvasItem: CanvasItem) => {
   // 获取预览容器尺寸
   const containerWidth =
     sandboxPreviewPanelRef.value?.offsetWidth || window.innerWidth;
@@ -117,9 +140,9 @@ const getPreviewAreaItemStyle = (
   let top = clone(canvasItem.top);
 
   const relHeight =
-    containerHeight < previewData.value.sandboxCanvasStyle.height
+    containerHeight < curSandboxSheets.value.sandboxCanvasStyle.height
       ? containerHeight
-      : previewData.value.sandboxCanvasStyle.height;
+      : curSandboxSheets.value.sandboxCanvasStyle.height;
 
   if (canvasItem.heightType === "auto") {
     if (isUseWidthScale.value) {
@@ -140,9 +163,10 @@ const getPreviewAreaItemStyle = (
     left = containerWidth - width * scaleStatus.scale;
     if (canvasItem.dock) {
       canvasItem.dock.forEach((dockItem) => {
-        previewData.value.sandboxCanvas[dockItem].left =
+        curSandboxSheets.value.sandboxCanvas[dockItem].left =
           left -
-          previewData.value.sandboxCanvas[dockItem].width * scaleStatus.scale;
+          curSandboxSheets.value.sandboxCanvas[dockItem].width *
+            scaleStatus.scale;
       });
     }
   }
@@ -154,12 +178,13 @@ const getPreviewAreaItemStyle = (
   if (isUseWidthScale.value) {
     top = (containerHeight - relHeight) / 2;
   }
-  const resultStyle: PreviewAreaItemStyle = {
+  const resultStyle = {
     width: width * scaleStatus.scale + "px",
     height: height + "px",
     left: left + "px",
     top: top + "px",
     borderRadius: canvasItem.borderRadius * scaleStatus.scale + "px",
+    background: "#1c00ff1c",
   };
 
   return resultStyle;
@@ -169,7 +194,7 @@ const isUseWidthScale = computed<boolean>(() => {
   if (!sandboxPreviewPanelRef.value) return false;
   const containerWidth = sandboxPreviewPanelRef.value?.offsetWidth || 0;
   const canvasAllWidth: any = Object.values(
-    previewData.value.sandboxCanvas
+    curSandboxSheets.value.sandboxCanvas
   ).reduce((acc: number, item: CanvasItem) => {
     return acc + item.width;
   }, 0);
@@ -197,6 +222,7 @@ const getShapeItemStyleForComponent = (
   return {
     ...scaledStyle,
     position: "absolute",
+    background: "#7eff001a",
   };
 };
 
@@ -205,7 +231,7 @@ const getComponentStyle = (_style: ComponentData["style"]): ComponentStyle => {
 };
 
 // 触发重新计算
-const triggerRecalculation = useThrottleFn(() => {
+const triggerRecalculation = () => {
   if (!sandboxPreviewPanelRef.value) return;
 
   refreshTrigger.value++;
@@ -213,8 +239,8 @@ const triggerRecalculation = useThrottleFn(() => {
   const containerHeight = sandboxPreviewPanelRef.value.offsetHeight;
   const containerWidth = sandboxPreviewPanelRef.value?.offsetWidth || 0;
 
-  const standardHeight = previewData.value.sandboxCanvasStyle.height;
-  const standardWidth = previewData.value.sandboxCanvasStyle.width;
+  const standardHeight = curSandboxSheets.value.sandboxCanvasStyle.height;
+  const standardWidth = curSandboxSheets.value.sandboxCanvasStyle.width;
 
   if (containerHeight === standardHeight) {
     scaleStatus.heightScale = 1;
@@ -227,7 +253,7 @@ const triggerRecalculation = useThrottleFn(() => {
   } else {
     scaleStatus.scale = scaleStatus.heightScale;
   }
-}, 1000);
+};
 
 // 窗口大小变化处理函数
 const handleWindowResize = () => {
@@ -237,10 +263,11 @@ const handleWindowResize = () => {
   });
 };
 
-const getPreviewAreaStyle = (): PreviewAreaStyle => {
+const getPreviewAreaStyle = () => {
   const curSheet = props.data;
   return {
     backgroundImage: `url(${curSheet.backgroundUrl})`,
+    background: "#ff000012",
   };
 };
 

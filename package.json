@@ -16,6 +16,7 @@
     "@factverse-bi/directives": "workspace: *",
     "@factverse-bi/editor": "workspace: *",
     "@factverse-bi/hooks": "workspace: *",
+    "@factverse-bi/images": "workspace: *",
     "@factverse-bi/locale": "workspace: *",
     "@factverse-bi/preview": "workspace: *",
     "@factverse-bi/resolver": "workspace: *",
@@ -26,6 +27,8 @@
     "@vueuse/core": "^9.1.0",
     "axios": "^0.27.2",
     "echarts": "^6.0.0",
+    "echarts-gl": "^2.0.9",
+    "echarts-liquidfill": "^3.1.0",
     "element-plus": "2.8.6",
     "lodash-unified": "^1.0.2",
     "mathjs": "^14.8.1",
@@ -34,11 +37,9 @@
     "ramda": "^0.32.0",
     "uuid": "^13.0.0",
     "vue": "^3.4.19",
+    "vue-echarts": "^8.0.1",
     "vue-i18n": "^11.1.12",
-    "@factverse-bi/images": "workspace: *",
-    "echarts-gl": "^2.0.9",
-    "echarts-liquidfill": "^3.1.0",
-    "vue-echarts": "^8.0.1"
+    "vuedraggable": "^4.1.0"
   },
   "devDependencies": {
     "@rushstack/eslint-patch": "^1.1.0",

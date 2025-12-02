@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-09-25 19:15:11
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-20 10:21:17
+ * @LastEditTime: 2025-12-02 15:35:17
  * @Description: 编辑器标尺组件 - 用于显示画布的刻度尺和当前选中组件的位置阴影
 -->
 
@@ -54,9 +54,13 @@ import { useNamespace } from "@factverse-bi/hooks";
 import type { TickMark, ScrollEventPayload } from "./type";
 import { editorRulerProps, RULER_CONSTANTS } from "./type";
 
+import "../style";
 // ==================== 组件设置 ====================
 
 const ns = useNamespace("editor-ruler");
+defineOptions({
+  name: "FbEditorRuler",
+});
 
 const editorDataStore = useEditorDataStore();
 const rulerContainerRef = ref<HTMLElement | null>(null);
@@ -110,7 +114,7 @@ const scaledRulerWidth = computed(
  * @description: 计算当前选中组件在标尺上显示的阴影样式
  * @return {CSSProperties} 阴影的样式对象
  */
-const componentShadowStyle = computed((): CSSProperties => {
+const componentShadowStyle = computed(() => {
   if (!selectedComponent.value) {
     return {};
   }
@@ -206,23 +210,19 @@ const tickMarks = computed((): TickMark[] => {
  * @description: 计算标尺滚动容器的样式
  * @return {CSSProperties} 滚动容器的样式对象
  */
-const scrollContainerStyle = computed(
-  (): CSSProperties => ({
-    width: `${rulerSize.value * 1.5}px`,
-  })
-);
+const scrollContainerStyle = computed(() => ({
+  width: `${rulerSize.value * 1.5}px`,
+}));
 
 /**
  * @description: 计算标尺外层容器的样式
  * @return {CSSProperties} 外层容器的样式对象
  */
-const editorOuterStyle = computed(
-  (): CSSProperties => ({
-    width: isVertical.value
-      ? `${props.size - RULER_CONSTANTS.RULER_HEIGHT}px`
-      : "100%",
-  })
-);
+const editorOuterStyle = computed(() => ({
+  width: isVertical.value
+    ? `${props.size - RULER_CONSTANTS.RULER_HEIGHT}px`
+    : "100%",
+}));
 
 // ==================== 方法定义 ====================
 

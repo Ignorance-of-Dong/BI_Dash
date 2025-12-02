@@ -8,8 +8,8 @@ $header-height: 64px;
 
 /* ==================== 布局样式 ==================== */
 @include b(editor-layout) {
-  height: 100vh;
-  width: 100vw;
+  height: 100%;
+  width: 100%;
   overflow: hidden;
   display: flex;
   flex-direction: column;

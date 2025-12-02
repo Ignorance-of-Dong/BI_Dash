@@ -1,8 +1,8 @@
 /*
  * @Author: yuanzengding
  * @Date: 2025-11-25 11:24:22
- * @LastEditors: yuanzengding
- * @LastEditTime: 2025-11-25 14:31:25
+ * @LastEditors: zhangzheng
+ * @LastEditTime: 2025-12-01 18:24:33
  * @Description:
  */
 import { defineStore } from "pinia";
@@ -25,9 +25,12 @@ export const useSpaceObjectStore = defineStore("spaceObject", {
         const res = await getSpaceObjectApi({
           bigSpaceId: id,
         });
+
         const { spaceObjectMap, spaceObject } = createSpaceObject(
-          res.data?.dataList || []
+          res.data.data?.dataList || []
         );
+        console.log(spaceObjectMap, spaceObject);
+
         this.$patch((state) => {
           state.SpaceObjectMap = spaceObjectMap;
           state.spaceObject = spaceObject;

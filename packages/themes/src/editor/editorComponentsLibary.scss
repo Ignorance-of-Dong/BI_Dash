@@ -1,0 +1,149 @@
+@use "../mixins/mixins" as *;
+
+@include b(editor-components-library) {
+  display: flex;
+  height: 400px;
+  overflow: hidden;
+
+  // 左侧分组列表
+  @include e(groups) {
+    width: 120px;
+    border-right: 1px solid #e4e7ed;
+    overflow-y: auto;
+    flex-shrink: 0;
+
+    // 自定义滚动条样式
+    &::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background-color: #dcdfe6;
+      border-radius: 3px;
+
+      &:hover {
+        background-color: #c0c4cc;
+      }
+    }
+
+    &::-webkit-scrollbar-track {
+      background-color: #f5f7fa;
+    }
+  }
+
+  // 分组项
+  @include e(group-item) {
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 14px;
+    color: #606266;
+    border-left: 3px solid transparent;
+
+    &:hover {
+      background-color: #f5f7fa;
+      color: #409eff;
+    }
+
+    // 激活状态
+    @include when(active) {
+      background-color: #ecf5ff;
+      color: #409eff;
+      border-left-color: #409eff;
+      font-weight: 500;
+    }
+  }
+
+  // 右侧内容区域
+  @include e(content) {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+
+    // 自定义滚动条样式
+    &::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background-color: #dcdfe6;
+      border-radius: 3px;
+
+      &:hover {
+        background-color: #c0c4cc;
+      }
+    }
+
+    &::-webkit-scrollbar-track {
+      background-color: #f5f7fa;
+    }
+  }
+
+  // 分类区域
+  @include e(category) {
+    margin-bottom: 24px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  // 分类标题
+  @include e(category-title) {
+    font-size: 14px;
+    font-weight: 500;
+    color: #303133;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e4e7ed;
+  }
+
+  // 组件网格
+  @include e(components-grid) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 12px;
+  }
+
+  // 组件项
+  @include e(component-item) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 8px;
+    border: 1px solid #e4e7ed;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s;
+    background-color: #fff;
+
+    &:hover {
+      border-color: #409eff;
+      box-shadow: 0 2px 8px rgba(64, 158, 255, 0.2);
+      transform: translateY(-2px);
+    }
+  }
+
+  // 组件图标
+  @include e(component-icon) {
+    font-size: 32px;
+    color: #409eff;
+    margin-bottom: 8px;
+  }
+
+  // 组件名称
+  @include e(component-name) {
+    font-size: 12px;
+    color: #606266;
+    text-align: center;
+    word-break: break-all;
+  }
+
+  // Popover 样式
+  @include b(popover) {
+    padding: 0 !important;
+  }
+}

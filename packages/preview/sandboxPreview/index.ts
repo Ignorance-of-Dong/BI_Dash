@@ -4,4 +4,4 @@ import sandboxPreview from "./src/sandboxPreview.vue";
 
 export const FbSandboxPreview: SFCWithInstall<typeof sandboxPreview> =
   withInstall(sandboxPreview);
-export default sandboxPreview;
+export default FbSandboxPreview;

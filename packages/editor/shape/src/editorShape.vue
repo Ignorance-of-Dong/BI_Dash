@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-10-14 17:28:22
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-21 09:50:54
+ * @LastEditTime: 2025-11-28 11:35:53
 -->
 <template>
   <div
@@ -11,13 +11,15 @@
     ref="shapeInnerRef"
     @mousedown="handleInnerMouseDownOnShape"
   >
-    <div
-      v-for="item in isActive() ? pointList : []"
-      :key="item"
-      :class="ns.e('point')"
-      :style="getPointStyle(item)"
-      @mousedown="handleMouseDownOnPoint(item, $event)"
-    ></div>
+    <template v-if="active">
+      <div
+        v-for="item in pointList"
+        :key="item"
+        :class="ns.e('point')"
+        :style="getPointStyle(item)"
+        @mousedown="handleMouseDownOnPoint(item, $event)"
+      ></div>
+    </template>
     <div :class="ns.e('inner')">
       <slot />
     </div>
@@ -51,6 +53,9 @@ const canvasContainerRef =
   inject<ComputedRef<HTMLDivElement>>("canvasContainerRef");
 
 const ns = useNamespace("editor-shape");
+defineOptions({
+  name: "FbEditorShape",
+});
 
 const props = defineProps(editorShapeProps);
 
@@ -58,15 +63,28 @@ const emit = defineEmits(editorShapeEmits);
 
 const domId = ref<string>("shape-id-" + props.element.id);
 
+const currentSpaceId = computed(() => {
+  return editorDataStore.curSpacesId;
+});
+
+const currentSheetId = computed(() => {
+  if (!editorDataStore.spaces) return "";
+  return editorDataStore.spaces[currentSpaceId.value].sandbox.curSheetId;
+});
+
+const currentSheet = computed(() => {
+  if (!editorDataStore.spaces) return null;
+  return editorDataStore.spaces[currentSpaceId.value].sandbox.sandboxSheets[
+    currentSheetId.value
+  ];
+});
 const pointList: ResizePointPosition[] = [...CANVAS_CONSTANTS.RESIZE_POINTS];
 const editorDataStore = useEditorDataStore();
 const active = computed<boolean>(() => {
   return editorDataStore.curComponent?.id === props.element.id;
 });
 const isActive = (): boolean => {
-  return (
-    active.value && !props.element.isLock && editorDataStore.editMode === "edit"
-  );
+  return active.value;
 };
 
 /**
@@ -79,9 +97,7 @@ const getPointStyle = (point: ResizePointPosition): ResizePointStyle => {
 
   // 如果是沙盒模式，需要应用缩放比例
   if (editorDataStore.mode === "sandbox") {
-    const canvasScale =
-      editorDataStore.sandboxSheets[editorDataStore.curSheetId]
-        .sandboxCanvasStyle.scale || 1;
+    const canvasScale = currentSheet.value.sandboxCanvasStyle.scale || 1;
     width = width * canvasScale;
     height = height * canvasScale;
   }
@@ -155,6 +171,7 @@ const getCursorStyle = (point: ResizePointPosition): CursorStyle => {
  * @param e 鼠标事件
  */
 const handleMouseDownOnPoint = (point: ResizePointPosition, e: MouseEvent) => {
+  if (!editorDataStore.spaces) return;
   // 阻止事件冒泡
   e.preventDefault();
   e.stopPropagation();
@@ -168,8 +185,7 @@ const handleMouseDownOnPoint = (point: ResizePointPosition, e: MouseEvent) => {
   // 获取缩放比例
   const canvasStyleScale =
     editorDataStore.mode === "sandbox"
-      ? editorDataStore.sandboxSheets[editorDataStore.curSheetId]
-          .sandboxCanvasStyle.scale || 1
+      ? currentSheet.value.sandboxCanvasStyle.scale || 1
       : 1;
 
   // 组件中心点（基于真实坐标）
@@ -209,13 +225,13 @@ const handleMouseDownOnPoint = (point: ResizePointPosition, e: MouseEvent) => {
   let isFirst = true;
 
   const originalCanvasData = clone(
-    editorDataStore.sandboxSheets[editorDataStore.curSheetId].sandboxCanvas[
-      props.canvasId
-    ]
+    currentSheet.value.sandboxCanvas[props.canvasId]
   );
 
   // 鼠标移动处理函数
   const handleMouseMove = (moveEvent: MouseEvent) => {
+    if (!editorDataStore.spaces) return "";
+
     if (isFirst) {
       isFirst = false;
       return;
@@ -225,8 +241,7 @@ const handleMouseDownOnPoint = (point: ResizePointPosition, e: MouseEvent) => {
     // 获取缩放比例
     const canvasStyleScale =
       editorDataStore.mode === "sandbox"
-        ? editorDataStore.sandboxSheets[editorDataStore.curSheetId]
-            .sandboxCanvasStyle.scale || 1
+        ? currentSheet.value.sandboxCanvasStyle.scale || 1
         : 1;
 
     // 计算当前鼠标位置相对于画布的坐标（需要反推为真实坐标）
@@ -242,9 +257,9 @@ const handleMouseDownOnPoint = (point: ResizePointPosition, e: MouseEvent) => {
     const editorCanvas = editorDataStore.editorMap[props.canvasId];
     const clientRect = editorCanvas?.getBoundingClientRect();
     const canvasData =
-      editorDataStore.sandboxSheets[editorDataStore.curSheetId].sandboxCanvas[
-        props.canvasId
-      ];
+      editorDataStore.spaces[currentSpaceId.value].sandbox.sandboxSheets[
+        currentSheetId.value
+      ].sandboxCanvas[props.canvasId];
 
     // 反推真实画布尺寸用于计算
     const realClientRect = {
@@ -282,8 +297,7 @@ const handleMouseDownOnPoint = (point: ResizePointPosition, e: MouseEvent) => {
     editorDataStore.setDragStatus("idle");
 
     if (editorDataStore.mode == "sandbox") {
-      const curSheetSandboxCanvas =
-        editorDataStore.sandboxSheets[editorDataStore.curSheetId].sandboxCanvas;
+      const curSheetSandboxCanvas = currentSheet.value.sandboxCanvas;
       const canvasData = curSheetSandboxCanvas[props.canvasId];
       reArrangeComponents(canvasData, canvasData.layout);
 
@@ -311,10 +325,16 @@ const handleMouseDownOnPoint = (point: ResizePointPosition, e: MouseEvent) => {
 
 const shapeInnerRef = ref<HTMLDivElement | null>(null);
 const handleInnerMouseDownOnShape = (e: MouseEvent) => {
+  console.log("我落下了");
+
   editorDataStore.setCurComponent({
     component: props.element,
     index: props.index,
   });
+
+  console.log("当前点击组件", editorDataStore.curComponent);
+  console.log("当前状态：", isActive());
+
   emit("componnetClick", props.element);
   e.stopPropagation();
   const originalStyle = clone(props.defaultStyle);
@@ -340,8 +360,7 @@ const handleInnerMouseDownOnShape = (e: MouseEvent) => {
     // 获取缩放比例
     const canvasStyleScale =
       editorDataStore.mode === "sandbox"
-        ? editorDataStore.sandboxSheets[editorDataStore.curSheetId]
-            .sandboxCanvasStyle.scale || 1
+        ? currentSheet.value.sandboxCanvasStyle.scale || 1
         : 1;
 
     const curX = moveEvent.clientX;
@@ -374,10 +393,7 @@ const handleInnerMouseDownOnShape = (e: MouseEvent) => {
     document.removeEventListener("mouseup", up);
 
     if (editorDataStore.mode == "sandbox") {
-      const canvasData =
-        editorDataStore.sandboxSheets[editorDataStore.curSheetId].sandboxCanvas[
-          props.canvasId
-        ];
+      const canvasData = currentSheet.value.sandboxCanvas[props.canvasId];
       const resultStyle = positionChange(
         originalStyle,
         pos,

@@ -1,8 +1,8 @@
 /*
  * @Author: xiaowei
  * @Date: 2025-10-31 16:01:07
- * @LastEditors: Please set LastEditors
- * @LastEditTime: 2025-11-17 18:21:06
+ * @LastEditors: zhangzheng
+ * @LastEditTime: 2025-12-02 16:56:02
  * @Description: 编辑器工具栏组件 Typings
  */
 
@@ -16,9 +16,6 @@ export const editorToolBarProps = buildProps({
   scale: {
     type: Number,
     default: 1,
-  },
-  styleConfig: {
-    type: Function,
   },
 } as const);
 

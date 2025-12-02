@@ -45,6 +45,11 @@ export const sandboxEditorProps = buildProps({
     type: Array as PropType<ComponentTemplate[]>,
     default: () => [],
   },
+  spaces: {
+    type: Object,
+    default: () => [],
+  },
+  spacesId: String,
 } as const);
 
 export const sandboxEditorEmits = {
@@ -52,6 +57,7 @@ export const sandboxEditorEmits = {
     component: ComponentItem | null;
     index: number | null;
   }) => true,
+  blankClick: () => true,
 };
 
 export type SandboxEditorProps = ExtractPropTypes<typeof sandboxEditorProps>;
