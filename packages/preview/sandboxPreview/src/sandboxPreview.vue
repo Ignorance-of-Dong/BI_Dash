@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-10-28 10:43:51
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-12-02 15:33:33
+ * @LastEditTime: 2025-12-02 18:05:00
  * @Description: 
 -->
 <template>
@@ -73,6 +73,7 @@ import type {
   CanvasItem,
   ComponentData,
 } from "@factverse-bi/store/editor/type";
+import "../style";
 import { useSpaceObjectStore } from "@factverse-bi/store/inspector";
 const ns = useNamespace("sandbox-preview");
 
@@ -178,13 +179,13 @@ const getPreviewAreaItemStyle = (canvasItem: CanvasItem) => {
   if (isUseWidthScale.value) {
     top = (containerHeight - relHeight) / 2;
   }
+
   const resultStyle = {
     width: width * scaleStatus.scale + "px",
     height: height + "px",
     left: left + "px",
     top: top + "px",
     borderRadius: canvasItem.borderRadius * scaleStatus.scale + "px",
-    background: "#1c00ff1c",
   };
 
   return resultStyle;
@@ -222,7 +223,6 @@ const getShapeItemStyleForComponent = (
   return {
     ...scaledStyle,
     position: "absolute",
-    background: "#7eff001a",
   };
 };
 
@@ -267,7 +267,7 @@ const getPreviewAreaStyle = () => {
   const curSheet = props.data;
   return {
     backgroundImage: `url(${curSheet.backgroundUrl})`,
-    background: "#ff000012",
+    "--scale": scaleStatus.scale,
   };
 };
 

@@ -2,11 +2,15 @@
  * @Author: zhangzheng
  * @Date: 2025-10-21 17:19:04
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-12-02 14:42:59
+ * @LastEditTime: 2025-12-02 18:18:02
  * @Description: 
 -->
 <template>
-  <FbEditorLayout>
+  <FbEditorLayout
+    :style="{
+      '--scale': currentSheet.sandboxCanvasStyle.scale,
+    }"
+  >
     <template #header>
       <slot name="header" />
     </template>
