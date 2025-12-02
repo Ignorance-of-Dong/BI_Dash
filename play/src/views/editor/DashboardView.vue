@@ -2,12 +2,12 @@
  * @Author: zhangzheng
  * @Date: 2025-11-10 15:01:40
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-12-02 17:02:11
+ * @LastEditTime: 2025-12-02 18:08:55
  * @Description: 
 -->
 <template>
   <div class="dashboard-view">
-    <div class="edits-container">
+    <!-- <div class="edits-container">
       <FbSandboxEditor
       ref="sandboxEditorRef"
       @componnetClick="handleComponentClick"
@@ -16,20 +16,20 @@
         <DashEditorHeader @preview="handlePreview" />
       </template>
     </FbSandboxEditor>
-    </div>
+    </div> -->
 
-    <!-- <FbSandboxPreview
+    <FbSandboxPreview
       :data="data"
       :spaceId="curSpaceId"
       bigSpaceId="a9a4423e23e9572ba834caf94d8f5b14"
-    /> -->
+    />
     <!-- <el-drawer v-model="drawer" title="I am the title" width="200">
       <FbBaseStyleConfig :styleConfig="curComponentStylleConfig" />
     </el-drawer> -->
 
-    <div class="wrapper">
+    <!-- <div class="wrapper">
       <FbComponentConfig />
-    </div>
+    </div> -->
   </div>
 </template>
 <script setup lang="ts">
@@ -777,9 +777,10 @@ const data = {
 .dashboard-view {
   width: 100vw;
   height: 100vh;
-  background-color: #f0f2f5;
+  background-color: #aea2f840;
   overflow: hidden;
-  display: flex;
+  padding: 10px;
+  // display: flex;
 }
 .base-style {
   width: 300px;
@@ -789,7 +790,7 @@ const data = {
 }
 .edits-container {
   height: 100%;
-  flex: 1
+  flex: 1;
 }
 .wrapper {
   width: 300px;
