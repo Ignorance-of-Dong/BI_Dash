@@ -2,7 +2,7 @@
  * @Author: xiaowei
  * @Date: 2025-11-04 11:32:53
  * @LastEditors: yuanzengding
- * @LastEditTime: 2025-11-30 14:08:25
+ * @LastEditTime: 2025-12-02 16:04:56
  * @Description:
  */
 
@@ -35,6 +35,13 @@ import {
   FbInspectorTab,
   FbInspectorAlarm,
   FbInspectorTemperature,
+  FbInspectorAlphaButton,
+  FbInspectorColorButton,
+  FbInspectorCutButton,
+  FbInspectorD2MapButton,
+  FbInspectorMeasurementButton,
+  FbInspectorNoteButton,
+  FbInspectorRelationButton,
 } from "@factverse-bi/components";
 import { Plugin } from "vue";
 
@@ -72,6 +79,13 @@ export const componentList = [
   FbInspectorTab,
   FbInspectorAlarm,
   FbInspectorTemperature,
+  FbInspectorAlphaButton,
+  FbInspectorColorButton,
+  FbInspectorCutButton,
+  FbInspectorD2MapButton,
+  FbInspectorMeasurementButton,
+  FbInspectorNoteButton,
+  FbInspectorRelationButton,
 ] as Plugin[];
 
 const componentsAboutCategory: any = [];

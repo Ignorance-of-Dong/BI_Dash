@@ -2,22 +2,32 @@
  * @Author: yuanzengding
  * @Date: 2025-11-25 11:24:22
  * @LastEditors: yuanzengding
- * @LastEditTime: 2025-11-25 14:31:25
+ * @LastEditTime: 2025-12-02 17:24:34
  * @Description:
  */
 import { defineStore } from "pinia";
 import { SpaceObjectTy } from "./type";
 import { getSpaceObjectApi } from "@factverse-bi/components/inspector/api";
 export const useSpaceObjectStore = defineStore("spaceObject", {
-  state: () => ({
-    spaceObject: [] as SpaceObjectTy[],
-    // 记录当前层级的id
-    currentLevelId: "" as string,
-    SpaceObjectMap: {} as Record<string, SpaceObjectTy>,
-    isDevice: false,
-    deviceId: "" as string,
-    loading: false as boolean,
-  }),
+  state: () => {
+    return {
+      spaceObject: [] as SpaceObjectTy[],
+      // 记录当前层级的id
+      currentLevelId: "" as string,
+      SpaceObjectMap: {} as Record<string, SpaceObjectTy>,
+      isDevice: false,
+      loading: false as boolean,
+      // 记录当前开启状态
+      status: "" as
+        | "2D"
+        | "measurement"
+        | "cut"
+        | "alpha"
+        | "note"
+        | "relation"
+        | "color",
+    };
+  },
   actions: {
     async getSpaceObject(id: string) {
       try {
@@ -53,6 +63,12 @@ const createSpaceObject = (data: SpaceObjectTy[]) => {
       spaceObjectMap[item.id] = item;
       item.parent = parentData;
       item.level = level;
+      if (item.deviceList && item.deviceList.length > 0) {
+        item.deviceList.forEach((deviceItem) => {
+          deviceItem.parent = parentData;
+          spaceObjectMap[deviceItem.id] = deviceItem;
+        });
+      }
       if (item.children && item.children.length > 0) {
         _createSpaceObject(item.children, item, level + 1);
       }
