@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-11-07 18:13:48
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-21 19:29:56
+ * @LastEditTime: 2025-11-27 16:30:38
  * @Description:
  */
 
@@ -184,7 +184,27 @@ export interface EditorDataState {
   sandboxSheets: {
     [key: string]: SandboxSheet;
   };
+  spaces: SpacesType | null;
+  curSpacesId: string;
   curSheetId: string;
+}
+
+export interface SpacesType {
+  name: string;
+  backgroundUrl: string;
+  sandbox: {
+    sandboxCanvasSnapshot: {
+      [key: string]: Array<CanvasItem>;
+    };
+    sandboxCanvasStatus: string;
+    sandboxCanvasSnapshotIndex: {
+      [key: string]: string;
+    };
+    curSheetId: string;
+    sandboxSheets: {
+      [key: string]: SandboxSheet;
+    };
+  };
 }
 
 /**

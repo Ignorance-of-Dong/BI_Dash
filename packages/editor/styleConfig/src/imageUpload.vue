@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-11-19 11:54:06
  * @Description: 图片上传和预览组件（原生实现）
- * @LastEditTime: 2025-11-19 17:52:11
+ * @LastEditTime: 2025-11-25 18:36:48
  * @LastEditors: zhangzheng
 -->
 <template>
@@ -68,7 +68,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onUnmounted } from "vue";
+import { ref, computed, watch, onUnmounted, nextTick } from "vue";
 import { ElMessage } from "element-plus";
 
 interface Props {
@@ -164,20 +164,22 @@ const processFile = (file: File) => {
 };
 
 // 本地预览
-const handleLocalPreview = (file: File) => {
+const handleLocalPreview = async (file: File) => {
   if (props.localMode === "blob") {
     // 使用 Blob URL
     const blobUrl = URL.createObjectURL(file);
     imageUrl.value = blobUrl;
+    await nextTick();
     emit("update:modelValue", blobUrl);
     emit("change", blobUrl);
     showMessage("图片加载成功！", "success");
   } else {
     // 使用 Base64
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = async (e) => {
       const base64Url = e.target?.result as string;
       imageUrl.value = base64Url;
+      await nextTick();
       emit("update:modelValue", base64Url);
       emit("change", base64Url);
       showMessage("图片加载成功！", "success");
@@ -249,14 +251,19 @@ const handleReupload = () => {
 
 // 删除图片
 const handleRemove = () => {
-  // 如果是 blob URL，需要释放内存
-  if (imageUrl.value && imageUrl.value.startsWith("blob:")) {
-    URL.revokeObjectURL(imageUrl.value);
+  try {
+    // 如果是 blob URL，需要释放内存
+    if (imageUrl.value && imageUrl.value.startsWith("blob:")) {
+      URL.revokeObjectURL(imageUrl.value);
+    }
+    imageUrl.value = "";
+    emit("update:modelValue", "");
+    emit("remove");
+    showMessage("已删除图片！", "success");
+  } catch (error) {
+    emit("update:modelValue", "");
+    console.log(error);
   }
-  imageUrl.value = "";
-  emit("update:modelValue", "");
-  emit("remove");
-  showMessage("已删除图片！", "success");
 };
 
 // 简单的消息提示函数
@@ -283,7 +290,7 @@ onUnmounted(() => {
 });
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .image-upload-container {
   width: 100%;
   max-width: 400px;

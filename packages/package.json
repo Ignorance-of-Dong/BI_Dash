@@ -1,0 +1,13 @@
+{
+  "name": "factverse-bi-base",
+  "version": "1.0.0",
+  "description": "A FactVerseBI",
+  "main": "index.ts",
+  "license": "ISC",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "peerDependencies": {
+    "vue": "^3.4.19"
+  }
+}

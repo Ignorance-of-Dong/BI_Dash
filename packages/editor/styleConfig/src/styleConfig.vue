@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-11-10 15:03:01
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-19 14:57:22
+ * @LastEditTime: 2025-12-02 17:13:44
  * @Description: 
 -->
 <template>
@@ -29,10 +29,15 @@
 // 导入 FormCreate
 import formCreate from "@form-create/element-ui";
 import formCrate from "@form-create/element-ui";
-import { ref } from "vue";
+import { ref, createApp } from "vue";
 import { editorToolBarProps } from "./type";
 import { useEditorDataStore } from "@factverse-bi/store/editor";
 import imageUpload from "./imageUpload.vue";
+import { useEditorStyleConfig } from "@factverse-bi/editor/config";
+import install from "@form-create/element-ui/auto-import";
+import "../style";
+
+formCreate.use(install);
 
 formCrate.component("ImageUpload", imageUpload);
 
@@ -42,16 +47,29 @@ const activeNames = ref([]);
 const editorDataStore = useEditorDataStore();
 const props = defineProps(editorToolBarProps);
 
+defineOptions({
+  name: "FbStyleConfig",
+});
+
 const styleConfigData = computed(() => {
   if (editorDataStore.curComponent) {
-    return props.styleConfig(formchange, editorDataStore.curComponent);
+    const componentStyleConfig = getComponentStyleConfig(
+      editorDataStore.curComponent.component
+    );
+    return componentStyleConfig(formchange, editorDataStore.curComponent);
   } else {
-    return [];
+    console.log(useEditorStyleConfig(formchange));
+
+    return useEditorStyleConfig(formchange) || [];
   }
 });
 
 const formchange = (type, val) => {
-  editorDataStore.updateShapeStyle(type, val);
+  if (editorDataStore.curComponent) {
+    editorDataStore.updateShapeStyle(type, val);
+  } else {
+    editorDataStore.updateSheetStyle(type, val);
+  }
 };
 watch(
   () => styleConfigData.value,
@@ -86,6 +104,8 @@ const options = ref({
 
 <style>
 .form-create-container {
+  width: 100%;
+  height: 100%;
   .el-collapse-item__header {
     height: 40px;
     line-height: 40px;

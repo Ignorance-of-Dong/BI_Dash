@@ -31,7 +31,6 @@ export default defineConfig({
       tsconfig: "./tsconfig.json",
       declaration: true,
       declarationDir: "./dist",
-      rootDir: "./",
     }),
   ],
 });

@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-10-21 17:23:55
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-10 19:05:13
+ * @LastEditTime: 2025-11-24 18:23:29
  * @Description: 
 -->
 <template>
@@ -24,7 +24,9 @@ import { editorLayoutProps } from "./type";
 import "../style";
 
 const ns = useNamespace("editor-layout");
-
+defineOptions({
+  name: "FbEditorLayout",
+});
 const isHeaderSlot = useSlots().header;
 const props = defineProps(editorLayoutProps);
 </script>

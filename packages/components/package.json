@@ -5,6 +5,8 @@
   "main": "index.js",
   "license": "ISC",
   "peerDependencies": {
-    "vue": "^3.4.19"
+    "vue": "^3.4.19",
+    "@wangeditor/editor-for-vue": "^5.1.12",
+    "@wangeditor/editor": "^5.1.23"
   }
 }

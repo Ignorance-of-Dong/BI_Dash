@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-09-29 14:37:35
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-20 11:56:02
+ * @LastEditTime: 2025-11-24 18:23:15
  * @Description: 仪表板编辑器主组件 - 提供画布编辑、组件拖拽、标尺显示等核心功能
 -->
 <template>
@@ -121,6 +121,8 @@ import { useEditorDataStore } from "@factverse-bi/store/editor";
 import { shortcutKey } from "@factverse-bi/utils/editor/keyboardShortcuts";
 import { useEmitt } from "@factverse-bi/hooks";
 
+import "../style";
+
 // 类型导入
 import type {
   DashboardEditorProps,
@@ -130,6 +132,10 @@ import type {
 } from "./type";
 import { dashboardEditorProps, EDITOR_CONSTANTS } from "./type";
 // ==================== Store 和响应式数据 ====================
+
+defineOptions({
+  name: "FbDashboardEditor",
+});
 
 import { clone } from "ramda";
 

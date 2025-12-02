@@ -1,14 +1,15 @@
 /*
  * @Author: zhangzheng
  * @Date: 2025-10-31 15:54:47
- * @LastEditors: Please set LastEditors
- * @LastEditTime: 2025-11-17 16:37:40
+ * @LastEditors: zhangzheng
+ * @LastEditTime: 2025-11-25 17:32:54
  * @Description: 编辑器工具栏组件
  */
 
 import { SFCWithInstall, withInstall } from "@factverse-bi/utils";
 
 import BaseStyleConfig from "./src/styleConfig.vue";
+export * from "./src";
 
 // import { createApp } from "vue";
 

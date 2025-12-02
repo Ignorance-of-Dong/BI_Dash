@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-10-21 17:19:04
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-24 14:56:13
+ * @LastEditTime: 2025-12-02 14:42:59
  * @Description: 
 -->
 <template>
@@ -11,32 +11,26 @@
       <slot name="header" />
     </template>
     <div :class="ns.e('canvas-container')">
-      <div
-        :class="ns.e('preview-area')"
-        :key="containerScaleUpdateKey"
-        ref="canvasContainerRef"
-        :style="getPreviewAreaStyle()"
-        @mousedown="handleMouseDown"
-      >
-        <template v-if="containerScaleUpdateKey">
-          <div
-            :class="ns.e('preview-area-item')"
-            v-for="canvasItem in editorDataStore.sandboxSheets[
-              editorDataStore.curSheetId
-            ].sandboxCanvas"
-            v-show="canvasItem.dragged"
-            :key="canvasItem.id"
-            :ref="(domRef) => (canvasItemRefsMap[canvasItem.id] = domRef)"
-            @drop="handleComponentDrop"
-            :id="canvasItem.id"
-            :canvasId="canvasItem.id"
-            @dragover="handleComponentDragOver"
-            :style="getPreviewAreaItemStyle(canvasItem)"
-          >
-            <template v-if="editorDataStore.curSheetId == 'backgroud'">
-              <div class=""></div>
-            </template>
-            <template v-else>
+      <div :class="ns.e('canvas-wrapper')" ref="canvasContainerRef">
+        <div
+          :class="ns.e('preview-area')"
+          :key="containerScaleUpdateKey"
+          :style="getPreviewAreaStyle()"
+          @mousedown="handleMouseDown"
+        >
+          <template v-if="containerScaleUpdateKey && currentSheet">
+            <div
+              :class="ns.e('preview-area-item')"
+              v-for="canvasItem in currentSheet.sandboxCanvas"
+              v-show="canvasItem.dragged"
+              :key="canvasItem.id"
+              :ref="(domRef) => (canvasItemRefsMap[canvasItem.id] = domRef)"
+              @drop="handleComponentDrop"
+              :id="canvasItem.id"
+              :canvasId="canvasItem.id"
+              @dragover="handleComponentDragOver"
+              :style="getPreviewAreaItemStyle(canvasItem)"
+            >
               <div
                 :class="ns.e('dragtips-area')"
                 :style="getDragTipsAreaStyle(canvasItem)"
@@ -51,13 +45,13 @@
                 :components="canvasItem.components"
                 :canvas-style-data="canvasItem"
               />
-            </template>
-          </div>
-        </template>
+            </div>
+          </template>
+        </div>
       </div>
       <editorSheets />
     </div>
-    <FbSandboxPreview
+    <!-- <FbSandboxPreview
       v-if="isPreviewModeActive"
       v-memo="[isPreviewModeActive]"
       :data="editorDataStore.sandboxSheets[editorDataStore.curSheetId]"
@@ -68,7 +62,7 @@
           <el-button>1111</el-button>
         </div>
       </template>
-    </FbSandboxPreview>
+    </FbSandboxPreview> -->
   </FbEditorLayout>
 </template>
 <script setup lang="ts">
@@ -92,7 +86,7 @@ import { useEditorDataStore } from "@factverse-bi/store/editor";
 import { correctionComponentPosition } from "@factverse-bi/utils/editor/canvasLayoutManager";
 import { useNamespace } from "@factverse-bi/hooks";
 import editorSheets from "./editorSheets.vue";
-
+import * as BIComponents from "@factverse-bi/components";
 // Types & Styles
 import {
   sandboxEditorEmits,
@@ -103,13 +97,66 @@ import {
 } from "./type";
 import "../style";
 import { watch } from "vue";
+import { BASE_SHEETS, BASE_SPACER_DATA } from "@factverse-bi/constants";
 
 // ==================== Props & Store ====================
 const ns = useNamespace("sandbox-editor");
+defineOptions({
+  name: "FbSandboxEditor",
+});
 const props = defineProps(sandboxEditorProps);
 const editorDataStore = useEditorDataStore();
 
 const emit = defineEmits(sandboxEditorEmits);
+
+const BIComponentsList = Object.values(BIComponents).map((item) => {
+  return item.componentsInfo || {};
+});
+
+const initSpaces = () => {
+  let virtualSpaces = {};
+  if (props.spaces && props.spaces.length) {
+    props.spaces.forEach((item) => {
+      const spaceData = clone(BASE_SPACER_DATA);
+      const sheetData = clone(BASE_SHEETS);
+      spaceData.name = item.name;
+      sheetData.id = uuidv4();
+      spaceData.sandbox.curSheetId = sheetData.id;
+      spaceData.sandbox.sandboxSheets[sheetData.id] = sheetData;
+      spaceData.sandbox.sandboxCanvasSnapshot[sheetData.id] = [];
+      spaceData.sandbox.sandboxCanvasSnapshotIndex[sheetData.id] = -1;
+      virtualSpaces[item.id] = spaceData;
+    });
+    editorDataStore.setCurSpacesId(props.spaces[0].id);
+  } else {
+    const spacerId = uuidv4();
+    const spaceData = clone(BASE_SPACER_DATA);
+    const sheetData = clone(BASE_SHEETS);
+    sheetData.id = uuidv4();
+    spaceData.sandbox.curSheetId = sheetData.id;
+    spaceData.sandbox.sandboxSheets[sheetData.id] = sheetData;
+    spaceData.sandbox.sandboxCanvasSnapshot[sheetData.id] = [];
+    spaceData.sandbox.sandboxCanvasSnapshotIndex[sheetData.id] = -1;
+    virtualSpaces[spacerId] = spaceData;
+    editorDataStore.setCurSpacesId(spacerId);
+  }
+  console.log(virtualSpaces, "virtualSpaces");
+
+  editorDataStore.setSpaces(virtualSpaces);
+};
+initSpaces();
+
+watch(
+  () => props.spacesId,
+  () => {
+    if (props.spacesId) {
+      editorDataStore.setCurSpacesId(props.spacesId);
+    }
+  },
+  {
+    immediate: true,
+  }
+);
 
 // ==================== Refs ====================
 const canvasContainerRef: Ref<HTMLDivElement | null> = ref(null);
@@ -122,24 +169,43 @@ provide(
   computed(() => canvasContainerRef.value)
 );
 
+const currentSpaceId = computed(() => {
+  return editorDataStore.curSpacesId;
+});
+
+const currentSheetId = computed(() => {
+  if (!editorDataStore.spaces) return "";
+  return editorDataStore.spaces[currentSpaceId.value].sandbox.curSheetId;
+});
+
+const currentSheet = computed(() => {
+  if (!editorDataStore.spaces || !currentSpaceId.value || !currentSheetId.value)
+    return null;
+
+  console.log(editorDataStore.spaces);
+
+  return editorDataStore.spaces[currentSpaceId.value].sandbox.sandboxSheets[
+    currentSheetId.value
+  ];
+});
+
 // ==================== Computed Properties ====================
 /**
  * 判断是否使用宽度缩放
  * 当画布总宽度超过容器宽度时，使用宽度缩放
  */
 const shouldUseWidthScale = computed(() => {
+  if (!containerScaleUpdateKey.value) return false;
   if (!canvasContainerRef.value) return false;
   const containerWidth = canvasContainerRef.value?.offsetWidth || 0;
-  const totalCanvasWidth = Object.values(
-    editorDataStore.sandboxSheets[editorDataStore.curSheetId].sandboxCanvas
-  ).reduce((accumulator, canvas) => {
+  const totalCanvasWidth: any = Object.values(
+    currentSheet.value.sandboxCanvas
+  ).reduce((accumulator, canvas: any) => {
     return accumulator + canvas.width;
   }, 0);
 
   return (
-    totalCanvasWidth *
-      editorDataStore.sandboxSheets[editorDataStore.curSheetId]
-        .sandboxCanvasStyle.heightScale >
+    totalCanvasWidth * currentSheet.value.sandboxCanvasStyle.heightScale >
     containerWidth + 10
   );
 });
@@ -172,9 +238,12 @@ const handleComponentDrop = (event: DragEvent) => {
   }
   const canvasBoundingRect = canvasElement.getBoundingClientRect();
 
-  const componentTemplate = props.componentList.find(
+  const componentTemplate = BIComponentsList.find(
     (comp) => comp.component == draggedComponentId
   );
+  // const componentTemplate = props.componentList.find(
+  //   (comp) => comp.component == draggedComponentId
+  // );
   const newComponent = clone(componentTemplate);
   if (!newComponent) {
     console.error("未找到对应的组件配置");
@@ -182,9 +251,7 @@ const handleComponentDrop = (event: DragEvent) => {
   }
 
   // 获取缩放比例，反推真实位置和尺寸
-  const currentScale =
-    editorDataStore.sandboxSheets[editorDataStore.curSheetId].sandboxCanvasStyle
-      .scale || 1;
+  const currentScale = currentSheet.value.sandboxCanvasStyle.scale || 1;
 
   // 设置组件位置和属性（通过缩放比例反推真实位置）
   newComponent.style.top =
@@ -202,9 +269,7 @@ const handleComponentDrop = (event: DragEvent) => {
   const isPositionValid = correctionComponentPosition(
     newComponent,
     actualCanvasBounds,
-    editorDataStore.sandboxSheets[editorDataStore.curSheetId].sandboxCanvas[
-      targetCanvasId.replace("editor-", "")
-    ]
+    currentSheet.value.sandboxCanvas[targetCanvasId.replace("editor-", "")]
   );
   if (!isPositionValid) {
     return;
@@ -253,12 +318,8 @@ const calculateContainerScale = () => {
   const actualContainerHeight = canvasContainerRef.value.offsetHeight;
   const actualContainerWidth = canvasContainerRef.value?.offsetWidth || 0;
 
-  const standardCanvasHeight =
-    editorDataStore.sandboxSheets[editorDataStore.curSheetId].sandboxCanvasStyle
-      .height;
-  const standardCanvasWidth =
-    editorDataStore.sandboxSheets[editorDataStore.curSheetId].sandboxCanvasStyle
-      .width;
+  const standardCanvasHeight = currentSheet.value.sandboxCanvasStyle.height;
+  const standardCanvasWidth = currentSheet.value.sandboxCanvasStyle.width;
 
   if (actualContainerHeight === standardCanvasHeight) {
     editorDataStore.setContainerHeightScale(1);
@@ -270,15 +331,14 @@ const calculateContainerScale = () => {
       actualContainerWidth / standardCanvasWidth
     );
   }
+
   if (shouldUseWidthScale.value) {
     editorDataStore.setContainerScale(
-      editorDataStore.sandboxSheets[editorDataStore.curSheetId]
-        .sandboxCanvasStyle.widthScale
+      currentSheet.value.sandboxCanvasStyle.widthScale
     );
   } else {
     editorDataStore.setContainerScale(
-      editorDataStore.sandboxSheets[editorDataStore.curSheetId]
-        .sandboxCanvasStyle.heightScale
+      currentSheet.value.sandboxCanvasStyle.heightScale
     );
   }
 };
@@ -306,9 +366,7 @@ const getPreviewAreaItemStyle = (
   const actualContainerHeight = canvasContainerRef.value.offsetHeight;
 
   // Get scale from store
-  const currentScale =
-    editorDataStore.sandboxSheets[editorDataStore.curSheetId].sandboxCanvasStyle
-      .scale || 1;
+  const currentScale = currentSheet.value.sandboxCanvasStyle.scale || 1;
 
   // Safely access canvasStyle properties with default values
   const itemWidth = canvasStyle.width ?? 0;
@@ -317,13 +375,9 @@ const getPreviewAreaItemStyle = (
   let itemTop = canvasStyle.top ?? 0;
 
   const adjustedHeight =
-    actualContainerHeight <
-    editorDataStore.sandboxSheets[editorDataStore.curSheetId].sandboxCanvasStyle
-      .height -
-      64
+    actualContainerHeight < currentSheet.value.sandboxCanvasStyle.height - 64
       ? actualContainerHeight
-      : editorDataStore.sandboxSheets[editorDataStore.curSheetId]
-          .sandboxCanvasStyle.height - 64;
+      : currentSheet.value.sandboxCanvasStyle.height - 64;
 
   if (canvasStyle.heightType === "auto") {
     if (shouldUseWidthScale.value) {
@@ -331,8 +385,7 @@ const getPreviewAreaItemStyle = (
     } else {
       itemHeight =
         (canvasStyle.height ?? 0) *
-        editorDataStore.sandboxSheets[editorDataStore.curSheetId]
-          .sandboxCanvasStyle.heightScale;
+        currentSheet.value.sandboxCanvasStyle.heightScale;
     }
   }
 
@@ -352,8 +405,7 @@ const getPreviewAreaItemStyle = (
     editorDataStore.sandboxCanvasStatus === "idle"
   ) {
     itemLeft = actualContainerWidth - itemWidth * currentScale;
-    const sandboxCanvas =
-      editorDataStore.sandboxSheets[editorDataStore.curSheetId].sandboxCanvas;
+    const sandboxCanvas = currentSheet.value.sandboxCanvas;
     const dockCanvas = canvasStyle.dock;
     dockCanvas &&
       dockCanvas.forEach((dockCanvasItem) => {
@@ -406,11 +458,16 @@ const handleTogglePreview = () => {
   isPreviewModeActive.value = !isPreviewModeActive.value;
 };
 
-// ==================== 窗口大小变化处理 ====================
+// ==================== 容器尺寸变化处理 ====================
 /**
- * 窗口大小变化处理函数
+ * ResizeObserver 实例
  */
-const handleWindowResize = () => {
+let resizeObserver: ResizeObserver | null = null;
+
+/**
+ * 容器尺寸变化处理函数
+ */
+const handleContainerResize = () => {
   // 使用 nextTick 确保 DOM 更新完成后再计算
   nextTick(() => {
     editorDataStore.setSandboxCanvasStatus("idle");
@@ -436,19 +493,31 @@ onMounted(() => {
     calculateContainerScale();
   });
 
-  // 监听浏览器窗口大小变化
-  window.addEventListener("resize", handleWindowResize);
-  console.log("开始监听浏览器窗口大小变化");
+  // 创建 ResizeObserver 监听容器尺寸变化
+  if (canvasContainerRef.value) {
+    resizeObserver = new ResizeObserver((entries) => {
+      const { width, height } = entries[0].contentRect;
+      // 使用 requestAnimationFrame 优化性能
+      requestAnimationFrame(() => {
+        handleContainerResize();
+      });
+    });
+
+    // 开始监听 canvasContainerRef 的尺寸变化
+    resizeObserver.observe(canvasContainerRef.value);
+  }
 });
 
 onUnmounted(() => {
-  // 清理窗口大小变化监听器
-  window.removeEventListener("resize", handleWindowResize);
-  console.log("停止监听浏览器窗口大小变化");
+  // 清理 ResizeObserver
+  if (resizeObserver) {
+    resizeObserver.disconnect();
+    resizeObserver = null;
+  }
 });
 
 const getPreviewAreaStyle = () => {
-  const curSheet = editorDataStore.sandboxSheets[editorDataStore.curSheetId];
+  const curSheet = currentSheet.value;
   return {
     backgroundImage: `url(${curSheet.backgroundUrl})`,
   };
@@ -456,6 +525,7 @@ const getPreviewAreaStyle = () => {
 
 const handleMouseDown = () => {
   editorDataStore.setCurComponent({ component: null, index: null });
+  emit("blankClick");
 };
 
 const handleComponentsClick = (componentItem: {

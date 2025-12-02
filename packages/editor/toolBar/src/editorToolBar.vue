@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-09-30 15:29:27
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-20 11:55:00
+ * @LastEditTime: 2025-11-24 18:25:49
  * @Description: 
 -->
 <template>
@@ -72,6 +72,8 @@ import type {
 import { useEmitt, useNamespace } from "@factverse-bi/hooks";
 import { SCALE_CONSTANTS, TOOLBAR_EVENTS } from "./type";
 
+import "../style";
+
 const ns = useNamespace("editor-toolbar");
 
 // ==================== Store 和响应式数据 ====================
@@ -83,6 +85,10 @@ const canvasStyleData: Ref<CanvasStyleData> = toRef(
 const editMode: Ref<EditMode> = toRef(editorDataStore, "editMode");
 const scale = ref<number>(SCALE_CONSTANTS.DEFAULT_SCALE);
 const scaleChangeReady = ref<boolean>(true);
+
+defineOptions({
+  name: "FbEditorToolBar",
+});
 
 /**
  * 国际化翻译函数（临时实现）

@@ -1,8 +1,8 @@
 <!--
  * @Author: zhangzheng
  * @Date: 2025-09-29 14:57:20
- * @LastEditors: Please set LastEditors
- * @LastEditTime: 2025-11-17 15:42:20
+ * @LastEditors: zhangzheng
+ * @LastEditTime: 2025-12-02 17:04:10
  * @Description: 
 -->
 <template>
@@ -15,6 +15,10 @@
       <!-- <TestRect /> -->
       <image />
     </div>
+    <div class="spacer"></div>
+    <FbEditorComponentsLibary>
+      <el-button>组件</el-button>
+    </FbEditorComponentsLibary>
     <el-button type="primary" @click="handlePreview">预览</el-button>
     <!-- <el-button
       type="primary"
@@ -35,6 +39,7 @@
 </template>
 <script setup lang="ts">
 import { useEditorDataStore } from "@factverse-bi/store/editor";
+import { FbEditorComponentsLibary } from "factverse-bi";
 
 const editorDataStore = useEditorDataStore();
 
@@ -70,6 +75,9 @@ const handleRedo = () => {
   background-color: #ccc;
   position: relative;
   overflow: hidden;
+  .spacer {
+    flex: 1;
+  }
   .dash-editor-header-name {
     color: #fff;
     border: 1px solid #fff;

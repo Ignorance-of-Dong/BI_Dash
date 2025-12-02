@@ -1,8 +1,8 @@
 /*
  * @Author: xiaowei
  * @Date: 2025-11-03 16:16:15
- * @LastEditors: xiaowei
- * @LastEditTime: 2025-11-04 10:46:08
+ * @LastEditors: zhangzheng
+ * @LastEditTime: 2025-12-01 18:06:36
  * @Description:
  */
 import { fileURLToPath, URL } from "node:url";
@@ -65,7 +65,7 @@ export default defineConfig({
     host: "0.0.0.0",
     proxy: {
       "/api": {
-        target: "https://dtcs-dev.datamesh.com/",
+        target: "https://dtcs-dev102.datamesh.com/",
         changeOrigin: true,
       },
     },
