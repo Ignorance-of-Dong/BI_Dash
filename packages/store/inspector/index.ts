@@ -2,13 +2,13 @@
  * @Author: yuanzengding
  * @Date: 2025-11-25 11:24:22
  * @LastEditors: yuanzengding
- * @LastEditTime: 2025-12-02 17:43:46
+ * @LastEditTime: 2025-12-03 10:51:11
  * @Description:
  */
 import { defineStore } from "pinia";
 import { SpaceObjectTy } from "./type";
 import { getSpaceObjectApi } from "@factverse-bi/components/inspector/api";
-export const useSpaceObjectStore = defineStore("spaceObject", {
+export const useSpaceObjectStore = defineStore("spaceObject1", {
   state: () => {
     return {
       spaceObject: [] as SpaceObjectTy[],
@@ -27,6 +27,14 @@ export const useSpaceObjectStore = defineStore("spaceObject", {
         | "relation"
         | "color",
     };
+  },
+  getters: {
+    templateId: (state) => {
+      return (
+        state.SpaceObjectMap?.[state.currentLevelId]?.templateId ||
+        state.SpaceObjectMap?.[state.currentLevelId]?.level
+      );
+    },
   },
   actions: {
     async getSpaceObject(id: string) {
@@ -69,6 +77,8 @@ const createSpaceObject = (data: SpaceObjectTy[]) => {
       if (item.deviceList && item.deviceList.length > 0) {
         item.deviceList.forEach((deviceItem) => {
           deviceItem.parent = parentData;
+          deviceItem.templateId = "device";
+
           spaceObjectMap[deviceItem.id] = deviceItem;
         });
       }

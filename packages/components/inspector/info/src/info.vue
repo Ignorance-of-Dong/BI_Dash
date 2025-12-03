@@ -2,7 +2,7 @@
  * @Author: xiaowei
  * @Date: 2025-11-04 16:17:25
  * @LastEditors: yuanzengding
- * @LastEditTime: 2025-11-30 15:19:31
+ * @LastEditTime: 2025-12-02 17:24:03
  * @Description: 
 -->
 <template>
@@ -116,7 +116,10 @@ const dataInfo = computed(() => {
 
 const spaceObjectStore = useSpaceObjectStore();
 const deviceId = computed(() => {
-  return spaceObjectStore.deviceId || "2e305973c5e5412c8bb6c7bad5c85c92";
+  if (spaceObjectStore.isDevice) {
+    return spaceObjectStore.currentLevelId;
+  }
+  return "2e305973c5e5412c8bb6c7bad5c85c92";
 });
 const getObjectDetai = async () => {
   try {

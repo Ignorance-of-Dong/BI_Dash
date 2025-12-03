@@ -1,24 +1,28 @@
 @use "../mixins/mixins" as *;
 
+$name: "inspector-button";
 
-$name: 'inspector-button';
-
-@include b($name){
-  height: 30px;
-  line-height: 24px;
+@include b($name) {
+  height: px-scale(30px);
+  line-height: px-scale(24px);
   color: #289dda;
   font-weight: 400;
-  padding: 4px 28px 4px 28px;
+  padding: px-scale(4px) px-scale(28px) px-scale(4px) px-scale(28px);
   background: transparent;
   border: none;
   cursor: pointer;
   position: relative;
+  @include e(icon) {
+    margin-right: px-scale(8px);
+    width: px-scale(12px);
+    height: px-scale(9px);
+  }
   &::before {
-    border-radius: 2px;
+    border-radius: px-scale(2px);
     background: rgba(255, 255, 255, 0.65);
     content: "";
     position: absolute;
-    inset: 0 6px 0;
+    inset: 0 px-scale(6px) 0;
     z-index: -1;
     transform: skewX(-25deg); /* 沿X轴倾斜-20度，形成平行四边形 */
   }
