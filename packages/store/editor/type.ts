@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-11-07 18:13:48
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-27 16:30:38
+ * @LastEditTime: 2025-12-03 15:52:14
  * @Description:
  */
 
@@ -67,7 +67,12 @@ export interface ComponentData {
 /**
  * 浮动位置类型
  */
-export type FloatPosition = "left" | "right" | "leftTop" | "bottom";
+export type FloatPosition =
+  | "left"
+  | "right"
+  | "leftTop"
+  | "bottom"
+  | "bottomCenter";
 
 /**
  * 布局类型

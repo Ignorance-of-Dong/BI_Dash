@@ -1,8 +1,8 @@
 <!--
  * @Author: yuanzengding
  * @Date: 2025-12-02 14:23:00
- * @LastEditors: yuanzengding
- * @LastEditTime: 2025-12-02 17:21:09
+ * @LastEditors: zhangzheng
+ * @LastEditTime: 2025-12-03 16:14:03
  * @Description: 
 -->
 <template>
@@ -12,6 +12,8 @@
       text: (config.text == '按钮' ? null : config.text) || '关联关系',
       type: 'relation',
     }"
+    :component-info="componentInfo"
+    :editing="editing"
     :big-space-id="bigSpaceId"
   />
 </template>

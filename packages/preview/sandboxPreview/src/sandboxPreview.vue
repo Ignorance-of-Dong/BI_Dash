@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-10-28 10:43:51
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-12-02 18:05:00
+ * @LastEditTime: 2025-12-03 16:12:10
  * @Description: 
 -->
 <template>
@@ -18,7 +18,7 @@
       :key="item.id"
       :id="item.id"
       :canvasId="item.id"
-      v-memo="[refreshTrigger, spaceLevelId]"
+      v-memo="[refreshTrigger, spaceLevelId, curSheetId]"
       :style="getPreviewAreaItemStyle(item)"
     >
       <slot :name="item.id" />
@@ -31,16 +31,15 @@
           :is="componentItem.component"
           :class="componentItem.component"
           class="component"
-          :style="getComponentStyle(componentItem.style)"
           :type="componentItem.type"
-          :element="componentItem"
+          :componentInfo="componentItem"
           :id="componentItem.id"
           :key="componentItem.key"
-          :disabled="true"
           :config="componentItem.config"
           :componentId="componentItem.componentId"
           :scale="scaleStatus.scale"
           :bigSpaceId="bigSpaceId"
+          @interactive="interactiveCallback"
         />
       </div>
     </div>
@@ -90,29 +89,34 @@ watch(
   },
   {
     immediate: true,
+    deep: true,
   }
 );
 const spaceObjectStore = useSpaceObjectStore();
 
-const spaceLevelId = ref(0);
+const spaceLevelId = ref(1);
 watch(
   () => spaceObjectStore.currentLevelId,
   (id) => {
     spaceLevelId.value = spaceObjectStore.SpaceObjectMap[id]?.level || 0;
-    console.log(spaceObjectStore.SpaceObjectMap, id);
-
-    console.log(id, spaceObjectStore.SpaceObjectMap[id]?.level);
   },
   {
     immediate: true,
   }
 );
 
+const curSheetId = computed(() => {
+  if (previewData.value) {
+    return previewData.value[spaceLevelId.value].sandbox.curSheetId;
+  } else {
+    return null;
+  }
+});
+
 const curSandboxSheets = computed(() => {
   if (previewData.value) {
-    const curSheetId = previewData.value[spaceLevelId.value].sandbox.curSheetId;
     return previewData.value[spaceLevelId.value].sandbox.sandboxSheets[
-      curSheetId
+      curSheetId.value
     ];
   } else {
     return null;
@@ -127,6 +131,15 @@ const scaleStatus = reactive<ScaleStatus>({
   widthScale: 1,
   heightScale: 1,
 });
+
+const interactiveCallback = ({ event, componentInfo }) => {
+  console.log(event, componentInfo);
+  const interactive = componentInfo.interactive;
+  if (interactive.actionType == "jumpSheet") {
+    previewData.value[spaceLevelId.value].sandbox.curSheetId =
+      interactive.sheetId;
+  }
+};
 
 const getPreviewAreaItemStyle = (canvasItem: CanvasItem) => {
   // 获取预览容器尺寸
@@ -160,6 +173,11 @@ const getPreviewAreaItemStyle = (canvasItem: CanvasItem) => {
     left = canvasItem.left;
   }
 
+  if (canvasItem.floatPosition == "bottomCenter") {
+    left = containerWidth / 2 - width / 2;
+    top = containerHeight - height;
+  }
+
   if (canvasItem.floatPosition == "right") {
     left = containerWidth - width * scaleStatus.scale;
     if (canvasItem.dock) {
@@ -186,6 +204,7 @@ const getPreviewAreaItemStyle = (canvasItem: CanvasItem) => {
     left: left + "px",
     top: top + "px",
     borderRadius: canvasItem.borderRadius * scaleStatus.scale + "px",
+    background: "#00800047",
   };
 
   return resultStyle;

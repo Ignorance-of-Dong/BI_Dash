@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-10-21 17:19:04
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-12-02 18:18:02
+ * @LastEditTime: 2025-12-03 15:11:38
  * @Description: 
 -->
 <template>
@@ -68,6 +68,13 @@
       </template>
     </FbSandboxPreview> -->
   </FbEditorLayout>
+
+  <div class="preview-container" ref="previewContainerEl">
+    <FbSandboxPreview
+      :data="editorDataStore.spaces"
+      v-if="isPreviewModeActive"
+    />
+  </div>
 </template>
 <script setup lang="ts">
 // ==================== Imports ====================
@@ -79,6 +86,7 @@ import {
   computed,
   type Ref,
   provide,
+  useTemplateRef,
 } from "vue";
 import { v4 as uuidv4 } from "uuid";
 import { clone } from "ramda";
@@ -102,7 +110,7 @@ import {
 import "../style";
 import { watch } from "vue";
 import { BASE_SHEETS, BASE_SPACER_DATA } from "@factverse-bi/constants";
-
+import { useFullscreen } from "@vueuse/core";
 // ==================== Props & Store ====================
 const ns = useNamespace("sandbox-editor");
 defineOptions({
@@ -116,6 +124,9 @@ const emit = defineEmits(sandboxEditorEmits);
 const BIComponentsList = Object.values(BIComponents).map((item) => {
   return item.componentsInfo || {};
 });
+
+const el = useTemplateRef("previewContainerEl");
+const { isFullscreen, enter, exit, toggle } = useFullscreen(el);
 
 const initSpaces = () => {
   let virtualSpaces = {};
@@ -539,8 +550,29 @@ const handleComponentsClick = (componentItem: {
   emit("componnetClick", componentItem);
 };
 
+const handlePreview = async () => {
+  isPreviewModeActive.value = !isPreviewModeActive.value;
+  await nextTick();
+  toggle();
+};
+
+watch(() => isFullscreen.value, () => {
+  if (!isFullscreen.value) {
+    isPreviewModeActive.value = false
+  }
+})
 // ==================== 暴露方法供父组件使用 ====================
 defineExpose({
   handlePreview: handleTogglePreview, // 暴露预览切换方法（保持向后兼容的方法名）
+  preview: handlePreview,
 });
 </script>
+<style>
+.preview-container {
+  width: 100vw;
+  height: 100vh;
+  position: fixed;
+  top: 10500px;
+  background-color: #fff;
+}
+</style>

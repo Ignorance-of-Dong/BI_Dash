@@ -2,20 +2,20 @@
  * @Author: zhangzheng
  * @Date: 2025-11-10 15:01:40
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-12-02 18:08:55
+ * @LastEditTime: 2025-12-03 15:55:17
  * @Description: 
 -->
 <template>
   <div class="dashboard-view">
     <!-- <div class="edits-container">
       <FbSandboxEditor
-      ref="sandboxEditorRef"
-      @componnetClick="handleComponentClick"
-    >
-      <template #header>
-        <DashEditorHeader @preview="handlePreview" />
-      </template>
-    </FbSandboxEditor>
+        ref="sandboxEditorRef"
+        @componnetClick="handleComponentClick"
+      >
+        <template #header>
+          <DashEditorHeader @preview="handlePreview" />
+        </template>
+      </FbSandboxEditor>
     </div> -->
 
     <FbSandboxPreview
@@ -193,7 +193,290 @@ const data = {
               height: 100,
               top: 0,
               left: 400,
+              components: [
+                {
+                  category: "inspector",
+                  name: "按钮",
+                  component: "FbInspectorButton",
+                  icon: "icon-video",
+                  x: 1,
+                  y: 1,
+                  sizeX: 36,
+                  sizeY: 14,
+                  style: {
+                    width: 400,
+                    height: 300,
+                    title: "",
+                    paddingTop: 0,
+                    paddingBottom: 0,
+                    paddingRight: 0,
+                    paddingLeft: 0,
+                    borderColor: "#000000",
+                    borderRadius: 10,
+                    borderStyle: "solid",
+                    borderWidth: 0,
+                    top: 0,
+                    left: 0,
+                  },
+                  interactive: {
+                    triggerMode: "click",
+                    actionType: "jumpSheet",
+                    sheetId: "c37079cc-2722-6b22-7f8d-83a5727414i7",
+                  },
+                  id: "cf21723b-0961-4412-b71e-4420279c67f0",
+                },
+              ],
+              isPositionLeftScale: true,
+              layout: "horizontal",
+              componentGap: 10,
+              borderRadius: 10,
+              squeezing: ["left"],
+              obstacle: ["right"],
+              expansionDirection: "right",
+              floatPosition: "leftTop",
+              dragged: true,
+            },
+            right: {
+              id: "right",
+              width: 400,
+              minWidth: 400,
+              height: 1080,
+              heightType: "auto",
+              top: 0,
+              left: 1452.8148148148148,
+              components: [
+                {
+                  category: "inspector",
+                  name: "图表",
+                  component: "FbInspectorWorkType",
+                  icon: "icon-video",
+                  x: 1,
+                  y: 1,
+                  sizeX: 36,
+                  sizeY: 14,
+                  style: {
+                    width: 399.9865145228216,
+                    height: 300,
+                    title: "",
+                    paddingTop: 0,
+                    paddingBottom: 0,
+                    paddingRight: 0,
+                    paddingLeft: 0,
+                    borderColor: "#000000",
+                    borderRadius: 10,
+                    borderStyle: "solid",
+                    borderWidth: 0,
+                    top: 0,
+                    left: 0,
+                  },
+                  config: {
+                    title: "工单类型",
+                  },
+                  id: "b004643c-0c90-49e5-a4c4-f3dbf9ca2498",
+                },
+                {
+                  category: "inspector",
+                  name: "列表V2",
+                  component: "FbInspectorListV2",
+                  icon: "icon-video",
+                  x: 1,
+                  y: 1,
+                  sizeX: 36,
+                  sizeY: 14,
+                  style: {
+                    width: 399.9865145228216,
+                    height: 759,
+                    title: "",
+                    paddingTop: 0,
+                    paddingBottom: 0,
+                    paddingRight: 0,
+                    paddingLeft: 0,
+                    borderColor: "#000000",
+                    borderRadius: 10,
+                    borderStyle: "solid",
+                    borderWidth: 0,
+                    top: 311,
+                    left: 0,
+                  },
+                  id: "40d17fde-35a4-4ef9-a67c-39b8087539f0",
+                },
+              ],
+              componentGap: 10,
+              layout: "vertical",
+              borderRadius: 10,
+              squeezing: ["rightBottom"],
+              obstacle: ["leftTop"],
+              expansionDirection: "left",
+              floatPosition: "right",
+              dock: ["rightBottom"],
+              dragged: true,
+            },
+            rightBottom: {
+              id: "rightBottom",
+              width: 100,
+              minWidth: 400,
+              height: 1080,
+              heightType: "auto",
+              top: 0,
+              left: 1374.0185185185185,
               components: [],
+              componentGap: 10,
+              layout: "vertical",
+              borderRadius: 10,
+              squeezing: [],
+              obstacle: ["leftTop"],
+              expansionDirection: "left",
+              dragged: false,
+            },
+            bottomCenter: {
+              id: "bottomCenter",
+              width: 300,
+              minWidth: 400,
+              height: 30,
+              top: 0,
+              left: 0,
+              components: [],
+              componentGap: 10,
+              layout: "vertical",
+              borderRadius: 10,
+              squeezing: [],
+              obstacle: ["leftTop"],
+              expansionDirection: "left",
+              floatPosition: "bottomCenter",
+              dragged: false,
+            },
+          },
+          sandboxCanvasStyle: {
+            width: 1920,
+            height: 1080,
+            scale: 0.787962962962963,
+            widthScale: 0.9208333333333333,
+            heightScale: 0.787962962962963,
+          },
+        },
+        "c37079cc-2722-6b22-7f8d-83a5727414i7": {
+          id: "c37079cc-2722-6b22-7f8d-83a5727414i7",
+          name: "2",
+          isEdit: false,
+          backgroundUrl: "",
+          sandboxCanvas: {
+            left: {
+              id: "left",
+              width: 400,
+              minWidth: 400,
+              height: 1080,
+              heightType: "auto",
+              top: 0,
+              left: 0,
+              layout: "vertical",
+              components: [
+                {
+                  category: "inspector",
+                  name: "3D饼图",
+                  component: "FbInspectorStatistics",
+                  icon: "icon-video",
+                  x: 1,
+                  y: 1,
+                  sizeX: 36,
+                  sizeY: 14,
+                  style: {
+                    width: 399.9865145228216,
+                    height: 300,
+                    title: "",
+                    paddingTop: 0,
+                    paddingBottom: 0,
+                    paddingRight: 0,
+                    paddingLeft: 0,
+                    borderColor: "#000000",
+                    borderRadius: 10,
+                    borderStyle: "solid",
+                    borderWidth: 0,
+                    top: 310,
+                    left: 0,
+                  },
+                  config: {
+                    title: "设备统计",
+                  },
+                  id: "cbf4f229-853e-4a54-98df-9094773f6d82",
+                },
+                {
+                  category: "inspector",
+                  name: "列表",
+                  component: "FbInspectorList",
+                  icon: "icon-video",
+                  x: 1,
+                  y: 1,
+                  sizeX: 36,
+                  sizeY: 14,
+                  style: {
+                    width: 399.9865145228216,
+                    height: 300,
+                    title: "",
+                    paddingTop: 0,
+                    paddingBottom: 0,
+                    paddingRight: 0,
+                    paddingLeft: 0,
+                    borderColor: "#000000",
+                    borderRadius: 10,
+                    borderStyle: "solid",
+                    borderWidth: 0,
+                    top: 620,
+                    left: 0,
+                  },
+                  id: "3720e6e5-ebe6-4fe8-b3ea-8d7a8bc9772f",
+                },
+              ],
+              componentGap: 10,
+              borderRadius: 10,
+              squeezing: ["leftTop"],
+              obstacle: ["bottom", "right"],
+              expansionDirection: "right",
+              floatPosition: "left",
+              dragged: true,
+            },
+            leftTop: {
+              id: "leftTop",
+              width: 400,
+              minWidth: 400,
+              height: 100,
+              top: 0,
+              left: 400,
+              components: [
+                {
+                  category: "inspector",
+                  name: "按钮",
+                  component: "FbInspectorButton",
+                  icon: "icon-video",
+                  x: 1,
+                  y: 1,
+                  sizeX: 36,
+                  sizeY: 14,
+                  style: {
+                    width: 400,
+                    height: 300,
+                    title: "",
+                    paddingTop: 0,
+                    paddingBottom: 0,
+                    paddingRight: 0,
+                    paddingLeft: 0,
+                    borderColor: "#000000",
+                    borderRadius: 10,
+                    borderStyle: "solid",
+                    borderWidth: 0,
+                    top: 0,
+                    left: 0,
+                  },
+                  config: {
+                    text: "返回",
+                  },
+                  interactive: {
+                    triggerMode: "click",
+                    actionType: "jumpSheet",
+                    sheetId: "d37079cc-b722-4b22-9f8d-73a5727414b1",
+                  },
+                  id: "cf21723b-0961-4412-b71e-4420279c67f0",
+                },
+              ],
               isPositionLeftScale: true,
               layout: "horizontal",
               componentGap: 10,
@@ -780,7 +1063,7 @@ const data = {
   background-color: #aea2f840;
   overflow: hidden;
   padding: 10px;
-  // display: flex;
+  display: flex;
 }
 .base-style {
   width: 300px;

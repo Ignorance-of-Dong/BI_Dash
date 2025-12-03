@@ -12,6 +12,8 @@
       text: (config.text == '按钮' ? null : config.text) || '2D 地图',
       type: '2D',
     }"
+    :component-info="componentInfo"
+    :editing="editing"
     :big-space-id="bigSpaceId"
   />
 </template>

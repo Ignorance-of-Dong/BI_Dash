@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-11-10 10:31:27
  * @Description:
- * @LastEditTime: 2025-11-26 16:40:18
+ * @LastEditTime: 2025-12-03 15:05:47
  * @LastEditors: zhangzheng
  */
 
@@ -129,7 +129,7 @@ export const BASE_STYLE = {
   borderColor: "#000000",
   borderRadius: 10,
   borderStyle: "solid",
-  borderWidth: 1,
+  borderWidth: 0,
 };
 
 export const NEED_UNIT = [

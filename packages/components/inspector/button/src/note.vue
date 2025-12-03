@@ -12,6 +12,8 @@
       text: (config.text == '按钮' ? null : config.text) || '批注',
       type: 'note',
     }"
+    :component-info="componentInfo"
+    :editing="editing"
     :big-space-id="bigSpaceId"
   />
 </template>

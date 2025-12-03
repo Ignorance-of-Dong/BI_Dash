@@ -1,27 +1,11 @@
-import { BASE_STYLE } from "@factverse-bi/constants/editor";
-export const createConfig = (option: {
-  component?: string;
-  name: string;
-  category: string;
-  icon: string;
-  [key: string]: any;
-}) => {
-  return {
-    category: option.category,
-    componentsInfo: {
-      ...option,
-      component: option.component || option.name,
-      name: option.name,
-      icon: option.icon,
-      x: 1,
-      y: 1,
-      sizeX: 36,
-      sizeY: 14,
-      style: {
-        width: 600,
-        height: 300,
-        ...BASE_STYLE,
-      },
-    },
-  };
-};
+/*
+ * @Author: zhangzheng
+ * @Date: 2025-12-01 16:12:13
+ * @Description:
+ * @LastEditTime: 2025-12-03 10:22:22
+ * @LastEditors: zhangzheng
+ */
+export * from "./baseStyleConfig";
+export * from "./componentInfoConfig";
+export * from "./baseDataConfig";
+export * from "./baseInteractiveConfig";

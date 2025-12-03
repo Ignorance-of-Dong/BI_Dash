@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-11-10 15:03:01
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-12-02 17:13:44
+ * @LastEditTime: 2025-12-03 10:27:06
  * @Description: 
 -->
 <template>
@@ -58,8 +58,6 @@ const styleConfigData = computed(() => {
     );
     return componentStyleConfig(formchange, editorDataStore.curComponent);
   } else {
-    console.log(useEditorStyleConfig(formchange));
-
     return useEditorStyleConfig(formchange) || [];
   }
 });

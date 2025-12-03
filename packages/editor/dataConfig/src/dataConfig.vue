@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-11-10 15:03:01
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-12-02 17:19:44
+ * @LastEditTime: 2025-12-03 10:32:59
  * @Description: 
 -->
 <template>
@@ -10,7 +10,7 @@
     <div class="form-create-warpper">
       <el-scrollbar>
         <formCreate
-          :rule="rule"
+          :rule="dataConfig"
           :option="options"
           v-model="formData"
           v-model:api="formApi"
@@ -48,53 +48,8 @@ const editorDataStore = useEditorDataStore();
 const props = defineProps(editorToolBarProps);
 
 defineOptions({
-  name: "FbStyleConfig",
+  name: "FbDataConfig",
 });
-
-const rule = ref([
-  {
-    type: "input",
-    field: "title",
-    title: "标题",
-    value: "",
-    col: {
-      span: 24,
-    },
-    on: {
-      change: (value) => {
-        formchange("config:title", value);
-      },
-    },
-  },
-  {
-    type: "draggablePanel",
-    field: "title",
-    title: "维度",
-    value: "",
-    col: {
-      span: 24,
-    },
-    on: {
-      change: (value) => {
-        formchange("config:title", value);
-      },
-    },
-  },
-  {
-    type: "draggablePanel",
-    field: "title",
-    title: "指标",
-    value: "",
-    col: {
-      span: 24,
-    },
-    on: {
-      change: (value) => {
-        formchange("config:title", value);
-      },
-    },
-  },
-]);
 
 const dataConfig = computed(() => {
   if (editorDataStore.curComponent) {
@@ -103,7 +58,7 @@ const dataConfig = computed(() => {
     );
     return componentDataConfig(formchange, editorDataStore.curComponent);
   } else {
-    return useEditorStyleConfig(formchange) || [];
+    return [];
   }
 });
 
@@ -114,21 +69,6 @@ const formchange = (type, val) => {
     editorDataStore.updateSheetStyle(type, val);
   }
 };
-watch(
-  () => dataConfig.value,
-  () => {
-    const config = dataConfig.value;
-    const configId = [];
-    config.forEach((item) => {
-      configId.push(item.id);
-    });
-    activeNames.value = configId;
-  },
-  {
-    deep: true,
-    immediate: true,
-  }
-);
 
 const options = ref({
   // 表单提交事件

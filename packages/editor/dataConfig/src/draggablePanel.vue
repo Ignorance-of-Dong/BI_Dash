@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-11-28 15:08:34
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-12-02 17:21:44
+ * @LastEditTime: 2025-12-02 18:30:49
  * @Description: 拖拽容器组件 - 接收 vuedraggable 拖拽过来的内容
 -->
 <template>
@@ -123,7 +123,12 @@ const emit = defineEmits<Emits>();
 const isEmpty = computed(() => data.fields.length === 0);
 
 const data: DataType = reactive({
-  fields: [],
+  fields: [
+    {
+      id: 1,
+      name: "2222",
+    },
+  ],
   condition: null,
 });
 

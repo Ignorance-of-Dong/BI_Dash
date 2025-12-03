@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-09-29 16:11:16
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-12-01 16:16:44
+ * @LastEditTime: 2025-12-03 10:53:42
  * @Description:  
 -->
 <template>
@@ -28,6 +28,7 @@
 
 <script setup lang="ts">
 import { CSSProperties, computed, nextTick, toRefs } from "vue";
+import type { StyleValue } from "vue";
 import { Plus } from "@element-plus/icons-vue";
 import { imageProps } from "./type";
 import "@factverse-bi/themes/src/base/image.scss";
@@ -48,7 +49,7 @@ defineOptions({
   }),
 });
 const imageAdapter = computed(() => {
-  const style = {
+  const style: StyleValue = {
     position: "relative",
     width: "100%",
     height: "100%",
@@ -59,7 +60,7 @@ const imageAdapter = computed(() => {
   } else if (props.config.adaptation === "equiratio") {
     style.height = "auto";
   }
-  return style as CSSProperties;
+  return style;
 });
 const uploadImg = () => {
   // TODO:完善上传图片

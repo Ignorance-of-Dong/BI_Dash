@@ -1,8 +1,8 @@
 /*
  * @Author: xiaowei
  * @Date: 2025-11-04 16:20:12
- * @LastEditors: yuanzengding
- * @LastEditTime: 2025-12-02 16:48:37
+ * @LastEditors: zhangzheng
+ * @LastEditTime: 2025-12-03 15:04:58
  * @Description:
  */
 import { buildProps } from "@factverse-bi/utils";
@@ -33,6 +33,15 @@ export const inspectorButtonProps = buildProps({
     type: String,
     default: "",
   },
+  componentInfo: {
+    type: Object,
+    required: true,
+  },
+  editing: {
+    type: Boolean,
+    required: true,
+    default: () => false,
+  },
 } as const);
 
 export type InspectorButtonProps = ExtractPropTypes<
@@ -43,7 +52,7 @@ export const inspectorButtonEmits = {
   /**
    * 按钮点击事件
    */
-  click: (event: MouseEvent) => true,
+  interactive: ({ event: MouseEvent, componentInfo: any }) => true,
 };
 
 export type InspectorButtonEmits = typeof inspectorButtonEmits;

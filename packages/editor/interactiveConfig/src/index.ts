@@ -1,12 +1,12 @@
 /*
  * @Date: 2025-11-17 17:44:01
- * @LastEditTime: 2025-12-02 16:34:00
+ * @LastEditTime: 2025-12-03 10:31:48
  * @Description: 数据配置导出
  */
 
-import interactiveConfig from "./config";
+import interactiveConfigData from "./config";
 
 export const getComponentInteractiveConfig = (componentName: string) => {
   const key = componentName + "InteractiveConfig";
-  return interactiveConfig[key];
+  return interactiveConfigData[key];
 };

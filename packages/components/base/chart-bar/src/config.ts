@@ -1,8 +1,10 @@
+import { baseInteractiveConfig } from "@factverse-bi/utils/config";
+
 /*
  * @Author: zhangzheng
  * @Date: 2025-12-02 17:05:32
  * @Description:
- * @LastEditTime: 2025-12-02 17:07:30
+ * @LastEditTime: 2025-12-03 10:22:55
  * @LastEditors: zhangzheng
  */
 export const useChartBarDataConfig = (formchange, componentItem) => {
@@ -50,4 +52,8 @@ export const useChartBarDataConfig = (formchange, componentItem) => {
       },
     },
   ];
+};
+
+export const useChartBarInteractiveConfig = (formchange, componentItem) => {
+  return baseInteractiveConfig(formchange, componentItem);
 };

@@ -1,13 +1,11 @@
 /*
  * @Date: 2025-11-17 17:44:01
- * @LastEditTime: 2025-11-28 11:32:20
+ * @LastEditTime: 2025-12-03 10:24:08
  * @Description:
  */
 
-import { useImageStyleConfig } from "@factverse-bi/components/base/image/src/config";
-import { useTextStyleConfig } from "@factverse-bi/components/base/text/src/config";
+import { useChartBarInteractiveConfig } from "@factverse-bi/components/base/chart-bar/src/config";
 
 export default {
-  FbImageStyleConfig: useImageStyleConfig,
-  FbTextStyleConfig: useTextStyleConfig,
+  FbChartBarInteractiveConfig: useChartBarInteractiveConfig,
 };

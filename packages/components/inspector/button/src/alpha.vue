@@ -12,6 +12,8 @@
       text: (config.text == '按钮' ? null : config.text) || '透明度',
       type: 'alpha',
     }"
+    :component-info="componentInfo"
+    :editing="editing"
     :big-space-id="bigSpaceId"
   ></Button>
 </template>

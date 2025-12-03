@@ -1,12 +1,15 @@
 <!--
  * @Author: xiaowei
  * @Date: 2025-11-04 16:17:25
- * @LastEditors: yuanzengding
- * @LastEditTime: 2025-12-02 17:19:49
+ * @LastEditors: zhangzheng
+ * @LastEditTime: 2025-12-03 15:28:22
  * @Description: 
 -->
 <template>
-  <button :class="ns.b()" @click="handleClick">
+  <button
+    :class="ns.b()"
+    @[componentInfo.interactive.triggerMode]="handleClick"
+  >
     <span>
       <slot>
         <img :src="send" alt="" :class="ns.e('icon')" />
@@ -43,6 +46,7 @@ const ns = useNamespace("inspector-button"); // 例：ns.b() => fb-inspector-but
 
 const spaceObjectStore = useSpaceObjectStore();
 const handleClick = (e: MouseEvent) => {
+  if (props.editing) return;
   if (props.config.type) {
     // 根据不同值做出不同处理
     switch (props.config.type) {
@@ -78,7 +82,10 @@ const handleClick = (e: MouseEvent) => {
     }
     return;
   }
-  emits("click", e);
+  emits("interactive", {
+    event: e,
+    componentInfo: props.componentInfo,
+  });
 };
 
 const pushMessage = (

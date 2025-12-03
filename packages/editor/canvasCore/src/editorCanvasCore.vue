@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-09-29 15:57:43
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-28 10:04:20
+ * @LastEditTime: 2025-12-03 14:23:32
  * @Description: 编辑器画布核心组件 - 负责渲染画布和组件
 -->
 
@@ -34,7 +34,7 @@
         :scale="currentSheet.sandboxCanvasStyle.scale"
         :config="componentItem.config"
         :style="getComponentStyle(componentItem.style)"
-        :element="componentItem"
+        :componentInfo="componentItem"
       />
     </FbEditorShape>
   </div>

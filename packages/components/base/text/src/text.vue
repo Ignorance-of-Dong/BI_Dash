@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-03-11 15:55:56
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-12-01 16:26:31
+ * @LastEditTime: 2025-12-03 10:36:14
  * @Description: 
 -->
 <template>
@@ -87,7 +87,7 @@ const toolbarConfig: Partial<IToolbarConfig> = {
     "through", // 删除线
   ],
 };
-const editorConfig: Partial<IEditorConfig> = computed(() => {
+const editorConfig = computed(() => {
   return {
     placeholder: "",
     readOnly: props.editing,

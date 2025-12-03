@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-09-25 19:12:54
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-27 16:40:59
+ * @LastEditTime: 2025-12-03 10:56:27
  * @Description:
  */
 import { defineStore } from "pinia";
@@ -262,6 +262,7 @@ export const useEditorDataStore = defineStore("editorData", {
       } else {
         this.curComponent[fieldsType][key] = value;
       }
+      console.log(this.curComponent);
     },
     updateSheetStyle(type, value) {
       console.log(type, value);

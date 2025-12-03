@@ -1,8 +1,8 @@
 <!--
  * @Author: yuanzengding
  * @Date: 2025-12-02 14:28:13
- * @LastEditors: yuanzengding
- * @LastEditTime: 2025-12-02 14:33:13
+ * @LastEditors: zhangzheng
+ * @LastEditTime: 2025-12-03 16:13:19
  * @Description: 
 -->
 <template>
@@ -12,6 +12,8 @@
       text: (config.text == '按钮' ? null : config.text) || '颜色',
       type: 'color',
     }"
+    :component-info="componentInfo"
+    :editing="editing"
     :big-space-id="bigSpaceId"
   />
 </template>
