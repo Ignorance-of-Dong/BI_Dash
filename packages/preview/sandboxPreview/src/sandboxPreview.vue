@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-10-28 10:43:51
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-12-03 16:12:10
+ * @LastEditTime: 2025-12-03 17:58:19
  * @Description: 
 -->
 <template>
@@ -198,6 +198,15 @@ const getPreviewAreaItemStyle = (canvasItem: CanvasItem) => {
     top = (containerHeight - relHeight) / 2;
   }
 
+  let otherStyle: any = {};
+  if (canvasItem.isFlex) {
+    otherStyle = {
+      display: "flex",
+      flexWrap: "wrap",
+      gap: canvasItem.flexGap * scaleStatus.scale + "px",
+    };
+  }
+
   const resultStyle = {
     width: width * scaleStatus.scale + "px",
     height: height + "px",
@@ -205,6 +214,7 @@ const getPreviewAreaItemStyle = (canvasItem: CanvasItem) => {
     top: top + "px",
     borderRadius: canvasItem.borderRadius * scaleStatus.scale + "px",
     background: "#00800047",
+    ...otherStyle,
   };
 
   return resultStyle;
@@ -225,24 +235,29 @@ const getShapeItemStyleForComponent = (
   componentItem: ComponentData
 ): ComponentWrapperStyle => {
   // 获取基础样式（不修改原始数据）
-  const baseStyle = getShapeItemStyle(componentItem);
 
-  // 使用 sandboxCanvasStyle 中的缩放比例
-  const sandboxScale = scaleStatus.scale;
-  const scaledStyle: ComponentWrapperStyle = { ...baseStyle };
-  for (const styleKey in componentItem.style) {
-    if (NEED_UNIT.includes(styleKey)) {
-      scaledStyle[styleKey] = `${
-        componentItem.style[styleKey] * sandboxScale
-      }px`;
-    } else {
-      scaledStyle[styleKey] = componentItem.style[styleKey];
+  if (componentItem.style) {
+    const baseStyle = getShapeItemStyle(componentItem);
+
+    // 使用 sandboxCanvasStyle 中的缩放比例
+    const sandboxScale = scaleStatus.scale;
+    const scaledStyle: ComponentWrapperStyle = { ...baseStyle };
+    for (const styleKey in componentItem.style) {
+      if (NEED_UNIT.includes(styleKey)) {
+        scaledStyle[styleKey] = `${
+          componentItem.style[styleKey] * sandboxScale
+        }px`;
+      } else {
+        scaledStyle[styleKey] = componentItem.style[styleKey];
+      }
     }
+    return {
+      ...scaledStyle,
+      position: "absolute",
+    };
+  } else {
+    return {};
   }
-  return {
-    ...scaledStyle,
-    position: "absolute",
-  };
 };
 
 const getComponentStyle = (_style: ComponentData["style"]): ComponentStyle => {

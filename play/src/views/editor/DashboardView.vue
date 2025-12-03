@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-11-10 15:01:40
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-12-03 15:55:17
+ * @LastEditTime: 2025-12-03 18:00:34
  * @Description: 
 -->
 <template>
@@ -188,11 +188,13 @@ const data = {
             },
             leftTop: {
               id: "leftTop",
-              width: 400,
+              width: 500,
               minWidth: 400,
               height: 100,
               top: 0,
               left: 400,
+              isFlex: true,
+              flexGap: 10,
               components: [
                 {
                   category: "inspector",
@@ -203,27 +205,78 @@ const data = {
                   y: 1,
                   sizeX: 36,
                   sizeY: 14,
-                  style: {
-                    width: 400,
-                    height: 300,
-                    title: "",
-                    paddingTop: 0,
-                    paddingBottom: 0,
-                    paddingRight: 0,
-                    paddingLeft: 0,
-                    borderColor: "#000000",
-                    borderRadius: 10,
-                    borderStyle: "solid",
-                    borderWidth: 0,
-                    top: 0,
-                    left: 0,
-                  },
                   interactive: {
                     triggerMode: "click",
                     actionType: "jumpSheet",
                     sheetId: "c37079cc-2722-6b22-7f8d-83a5727414i7",
                   },
                   id: "cf21723b-0961-4412-b71e-4420279c67f0",
+                },
+                {
+                  category: "inspector",
+                  name: "按钮",
+                  component: "FbInspectorButton",
+                  interactive: {
+                    triggerMode: "click",
+                    actionType: "jumpSheet",
+                    sheetId: "c37079cc-2722-6b22-7f8d-83a5727414i7",
+                  },
+                  id: "cf21723b-0961-4412-b71e-3420279c67f0",
+                },
+                {
+                  category: "inspector",
+                  name: "按钮",
+                  component: "FbInspectorButton",
+                  interactive: {
+                    triggerMode: "click",
+                    actionType: "jumpSheet",
+                    sheetId: "c37079cc-2722-6b22-7f8d-83a5727414i7",
+                  },
+                  id: "cf21723b-0961-4412-b71e-3420279c67f0",
+                },
+                {
+                  category: "inspector",
+                  name: "按钮",
+                  component: "FbInspectorButton",
+                  interactive: {
+                    triggerMode: "click",
+                    actionType: "jumpSheet",
+                    sheetId: "c37079cc-2722-6b22-7f8d-83a5727414i7",
+                  },
+                  id: "cf21723b-0961-4412-b71e-3420279c67f0",
+                },
+                {
+                  category: "inspector",
+                  name: "按钮",
+                  component: "FbInspectorButton",
+                  interactive: {
+                    triggerMode: "click",
+                    actionType: "jumpSheet",
+                    sheetId: "c37079cc-2722-6b22-7f8d-83a5727414i7",
+                  },
+                  id: "cf21723b-0961-4412-b71e-3420279c67f0",
+                },
+                {
+                  category: "inspector",
+                  name: "按钮",
+                  component: "FbInspectorButton",
+                  interactive: {
+                    triggerMode: "click",
+                    actionType: "jumpSheet",
+                    sheetId: "c37079cc-2722-6b22-7f8d-83a5727414i7",
+                  },
+                  id: "cf21723b-0961-4412-b71e-3420279c67f0",
+                },
+                {
+                  category: "inspector",
+                  name: "按钮",
+                  component: "FbInspectorButton",
+                  interactive: {
+                    triggerMode: "click",
+                    actionType: "jumpSheet",
+                    sheetId: "c37079cc-2722-6b22-7f8d-83a5727414i7",
+                  },
+                  id: "cf21723b-0961-4412-b71e-3420279c67f0",
                 },
               ],
               isPositionLeftScale: true,
@@ -328,23 +381,23 @@ const data = {
               expansionDirection: "left",
               dragged: false,
             },
-            bottomCenter: {
-              id: "bottomCenter",
-              width: 300,
-              minWidth: 400,
-              height: 30,
-              top: 0,
-              left: 0,
-              components: [],
-              componentGap: 10,
-              layout: "vertical",
-              borderRadius: 10,
-              squeezing: [],
-              obstacle: ["leftTop"],
-              expansionDirection: "left",
-              floatPosition: "bottomCenter",
-              dragged: false,
-            },
+            // bottomCenter: {
+            //   id: "bottomCenter",
+            //   width: 300,
+            //   minWidth: 400,
+            //   height: 30,
+            //   top: 0,
+            //   left: 0,
+            //   components: [],
+            //   componentGap: 10,
+            //   layout: "vertical",
+            //   borderRadius: 10,
+            //   squeezing: [],
+            //   obstacle: [],
+            //   expansionDirection: "left",
+            //   floatPosition: "bottomCenter",
+            //   dragged: false,
+            // },
           },
           sandboxCanvasStyle: {
             width: 1920,
