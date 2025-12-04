@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-11-10 15:01:40
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-12-03 18:00:34
+ * @LastEditTime: 2025-12-04 14:33:14
  * @Description: 
 -->
 <template>
@@ -381,23 +381,23 @@ const data = {
               expansionDirection: "left",
               dragged: false,
             },
-            // bottomCenter: {
-            //   id: "bottomCenter",
-            //   width: 300,
-            //   minWidth: 400,
-            //   height: 30,
-            //   top: 0,
-            //   left: 0,
-            //   components: [],
-            //   componentGap: 10,
-            //   layout: "vertical",
-            //   borderRadius: 10,
-            //   squeezing: [],
-            //   obstacle: [],
-            //   expansionDirection: "left",
-            //   floatPosition: "bottomCenter",
-            //   dragged: false,
-            // },
+            bottomCenter: {
+              id: "bottomCenter",
+              width: 300,
+              minWidth: 400,
+              height: 30,
+              top: 0,
+              left: 0,
+              components: [],
+              componentGap: 10,
+              layout: "vertical",
+              borderRadius: 10,
+              squeezing: [],
+              obstacle: [],
+              expansionDirection: "left",
+              floatPosition: "bottomCenter",
+              dragged: false,
+            },
           },
           sandboxCanvasStyle: {
             width: 1920,

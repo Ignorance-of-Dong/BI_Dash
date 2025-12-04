@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-10-28 10:43:51
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-12-03 17:58:19
+ * @LastEditTime: 2025-12-04 14:41:02
  * @Description: 
 -->
 <template>
@@ -74,6 +74,7 @@ import type {
 } from "@factverse-bi/store/editor/type";
 import "../style";
 import { useSpaceObjectStore } from "@factverse-bi/store/inspector";
+
 const ns = useNamespace("sandbox-preview");
 
 const sandboxPreviewPanelRef = ref<HTMLDivElement>();
@@ -173,11 +174,6 @@ const getPreviewAreaItemStyle = (canvasItem: CanvasItem) => {
     left = canvasItem.left;
   }
 
-  if (canvasItem.floatPosition == "bottomCenter") {
-    left = containerWidth / 2 - width / 2;
-    top = containerHeight - height;
-  }
-
   if (canvasItem.floatPosition == "right") {
     left = containerWidth - width * scaleStatus.scale;
     if (canvasItem.dock) {
@@ -196,6 +192,12 @@ const getPreviewAreaItemStyle = (canvasItem: CanvasItem) => {
 
   if (isUseWidthScale.value) {
     top = (containerHeight - relHeight) / 2;
+  }
+
+  if (canvasItem.floatPosition == "bottomCenter") {
+    left = containerWidth / 2 - (width / 2) * scaleStatus.scale;
+    height = height * scaleStatus.scale;
+    top = containerHeight - height * scaleStatus.scale - 10;
   }
 
   let otherStyle: any = {};

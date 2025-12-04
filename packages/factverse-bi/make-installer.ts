@@ -20,7 +20,6 @@ export const makeInstaller = (components: Plugin[] = []) => {
     formCreate.use(formCreateInstall);
     app.use(formCreate);
   };
-
   return {
     install,
   };

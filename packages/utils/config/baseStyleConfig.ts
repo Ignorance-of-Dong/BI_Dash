@@ -2,15 +2,19 @@
  * @Author: zhangzheng
  * @Date: 2025-12-03 10:13:52
  * @Description:
- * @LastEditTime: 2025-12-03 10:24:59
+ * @LastEditTime: 2025-12-04 11:40:40
  * @LastEditors: zhangzheng
  */
 
 import { PRE_DEFINE_COLORS } from "@factverse-bi/constants";
+import { useLocale } from "@factverse-bi/hooks";
 import { ref } from "vue";
+
 export const baseStyleConfig = (formchange, componentItem) => {
+  const { t } = useLocale();
+
   const padding = ref({
-    name: "内边距",
+    name: t("bi.editor.fields.padding"),
     id: "padding",
     rule: [
       {
@@ -19,7 +23,7 @@ export const baseStyleConfig = (formchange, componentItem) => {
           controlsPosition: "right",
         },
         field: "paddingTop",
-        title: "上边距",
+        title: t("bi.editor.fields.paddingTop"),
         value: componentItem.style.paddingTop,
         on: {
           change: (value) => {
@@ -33,7 +37,7 @@ export const baseStyleConfig = (formchange, componentItem) => {
           controlsPosition: "right",
         },
         field: "paddingBottom",
-        title: "下边距",
+        title: t("bi.editor.fields.paddingBottom"),
         value: componentItem.style.paddingBottom,
         on: {
           change: (value) => {
@@ -47,7 +51,7 @@ export const baseStyleConfig = (formchange, componentItem) => {
           controlsPosition: "right",
         },
         field: "paddingRight",
-        title: "右边距",
+        title: t("bi.editor.fields.paddingRight"),
         value: componentItem.style.paddingRight,
         on: {
           change: (value) => {
@@ -61,7 +65,7 @@ export const baseStyleConfig = (formchange, componentItem) => {
           controlsPosition: "right",
         },
         field: "paddingLeft",
-        title: "左边距",
+        title: t("bi.editor.fields.paddingLeft"),
         value: componentItem.style.paddingLeft,
         on: {
           change: (value) => {
@@ -72,13 +76,13 @@ export const baseStyleConfig = (formchange, componentItem) => {
     ],
   });
   const border = ref({
-    name: "边框",
+    name: t("bi.editor.fields.border"),
     id: "border",
     rule: [
       {
         type: "colorPicker",
         field: "borderColor",
-        title: "颜色",
+        title: t("bi.editor.fields.color"),
         value: componentItem.style.borderColor,
         col: {
           span: 10,
@@ -102,7 +106,7 @@ export const baseStyleConfig = (formchange, componentItem) => {
           controlsPosition: "right",
         },
         field: "borderRadius",
-        title: "圆角",
+        title: t("bi.editor.fields.borderRadius"),
         value: componentItem.style.borderRadius,
         col: {
           span: 14,
@@ -119,18 +123,18 @@ export const baseStyleConfig = (formchange, componentItem) => {
           controlsPosition: "right",
         },
         field: "borderStyle",
-        title: "样式",
+        title: t("bi.editor.fields.style"),
         options: [
           {
-            label: "实线",
+            label: t("bi.editor.fields.solidLine"),
             value: "solid",
           },
           {
-            label: "虚线",
+            label: t("bi.editor.fields.dashedLine"),
             value: "dashed",
           },
           {
-            label: "点线",
+            label: t("bi.editor.fields.dottedLine"),
             value: "dotted",
           },
         ],
@@ -147,7 +151,7 @@ export const baseStyleConfig = (formchange, componentItem) => {
       {
         type: "inputNumber",
         field: "borderWidth",
-        title: "线宽",
+        title: t("bi.editor.fields.lineWidth"),
         value: componentItem.style.borderWidth,
         props: {
           controlsPosition: "right",

@@ -2,15 +2,18 @@
  * @Author: zhangzheng
  * @Date: 2025-12-03 10:19:14
  * @Description:
- * @LastEditTime: 2025-12-03 15:34:44
+ * @LastEditTime: 2025-12-04 11:40:56
  * @LastEditors: zhangzheng
  */
+import { useLocale } from "@factverse-bi/hooks";
+
 export const baseInteractiveConfig = (formchange, componentItem) => {
+  const { t } = useLocale();
   return [
     {
       type: "input",
       field: "buttonContent",
-      title: "按钮内容",
+      title: t("bi.editor.fields.buttonContent"),
       value: "",
       col: {
         span: 24,
@@ -24,18 +27,18 @@ export const baseInteractiveConfig = (formchange, componentItem) => {
     {
       type: "select",
       field: "triggerMode",
-      title: "触发方式",
+      title: t("bi.editor.fields.triggerMode"),
       value: "click",
       col: {
         span: 24,
       },
       options: [
         {
-          label: "单击",
+          label: t("bi.editor.fields.click"),
           value: "click",
         },
         {
-          label: "双击",
+          label: t("bi.editor.fields.doubleClick"),
           value: "doubleClick",
         },
       ],
@@ -48,22 +51,22 @@ export const baseInteractiveConfig = (formchange, componentItem) => {
     {
       type: "select",
       field: "actionType",
-      title: "行为",
+      title: t("bi.editor.fields.action"),
       value: "jumpSheet",
       col: {
         span: 24,
       },
       options: [
         {
-          label: "跳转子沙盘",
+          label: t("bi.editor.fields.jumpSheet"),
           value: "jumpSheet",
         },
         {
-          label: "跳转超链接",
+          label: t("bi.editor.fields.jumpLink"),
           value: "jumpLink",
         },
         {
-          label: "打开文件",
+          label: t("bi.editor.fields.openFile"),
           value: "openFile",
         },
       ],
@@ -82,7 +85,7 @@ export const baseInteractiveConfig = (formchange, componentItem) => {
             {
               type: "select",
               field: "sheetId",
-              title: "沙盘",
+              title: t("bi.editor.fields.sheet"),
               value: "",
               col: {
                 span: 24,
@@ -104,18 +107,18 @@ export const baseInteractiveConfig = (formchange, componentItem) => {
             {
               type: "select",
               field: "linkMode",
-              title: "跳转方式",
+              title: t("bi.editor.fields.linkMode"),
               value: "newTab",
               col: {
                 span: 24,
               },
               options: [
                 {
-                  label: "新标签页打开",
+                  label: t("bi.editor.fields.newTabOpen"),
                   value: "newTab",
                 },
                 {
-                  label: "当前页打开",
+                  label: t("bi.editor.fields.currentTabOpen"),
                   value: "currentTab",
                 },
               ],
@@ -129,12 +132,12 @@ export const baseInteractiveConfig = (formchange, componentItem) => {
             {
               type: "input",
               field: "linkAddress",
-              title: "链接地址",
+              title: t("bi.editor.fields.linkAddress"),
               value: "",
               col: {
                 span: 24,
               },
-              placeholder: "请输入完整的URL地址",
+              placeholder: t("bi.editor.fields.pleaseEnterCompleteUrl"),
               on: {
                 change: (value) => {
                   formchange("interactive:linkAddress", value);
@@ -151,7 +154,7 @@ export const baseInteractiveConfig = (formchange, componentItem) => {
             {
               type: "ImageUpload",
               field: "fileUpload",
-              title: "上传文件",
+              title: t("bi.editor.fields.uploadFile"),
               value: "",
               col: {
                 span: 24,

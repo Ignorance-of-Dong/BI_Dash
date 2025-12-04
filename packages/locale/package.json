@@ -3,5 +3,8 @@
   "version": "1.0.0",
   "description": "FactVerse BI locale",
   "main": "index.ts",
-  "license": "ISC"
+  "license": "ISC",
+  "dependencies": {
+    "tiny-cookie": "^2.5.1"
+  }
 }

@@ -5,6 +5,7 @@
   "main": "index.ts",
   "license": "ISC",
   "peerDependencies": {
-    "vue": "^3.4.19"
+    "vue": "^3.4.19",
+    "tiny-cookie": "^2.5.1"
   }
 }

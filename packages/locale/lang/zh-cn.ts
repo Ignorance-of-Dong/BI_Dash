@@ -1,30 +1,93 @@
 /*
- * @Author: xiaowei
+ * @Author: zhangzheng
  * @Date: 2025-10-31 16:25:51
- * @LastEditors: xiaowei
- * @LastEditTime: 2025-10-31 16:29:56
+ * @LastEditors: zhangzheng
+ * @LastEditTime: 2025-12-04 14:28:09
  * @Description: 中文多语言
  */
 export default {
   name: "zh-cn",
-  bl: {
-    base: {
-      image: {},
-      text: {},
-    },
-    charts: {
-      bar: {},
-      line: {},
-    },
-    inspcetor: {
-      // 告警
-      alarm: {},
-      // 楼层列表
-      buildList: {},
-      // 按钮
-      button: {},
-      // 设备
-      device: {},
+  bi: {
+    editor: {
+      fields: {
+        uploadFailedParseError: "上传失败：响应数据解析错误！",
+        uploadFailedNoAddress: "上传失败：服务器未返回图片地址！",
+        uploadFailedNetworkError: "上传失败：网络错误！",
+        uploadSuccess: "上传成功！",
+        paddingTop: "上边距",
+        paddingBottom: "下边距",
+        businessComponents: "业务组件",
+        dashboardInitFailed: "仪表板编辑器初始化失败:",
+        padding: "内边距",
+        canvasScrollInitFailed: "初始化画布滚动位置失败:",
+        ascending: "升序",
+        paddingRight: "右边距",
+        image: "图片",
+        imageLoadSuccess: "图片加载成功！",
+        imageReadFailed: "图片读取失败！",
+        chart: "图表",
+        borderRadius: "圆角",
+        basic: "基础",
+        canvasScrollEventFailed: "处理画布滚动事件失败:",
+        canvasMouseDownFailed: "处理画布鼠标按下事件失败:",
+        canvasMouseMoveFailed: "处理画布鼠标移动事件失败:",
+        componentDragDropFailed: "处理组件拖拽放置失败:",
+        solidLine: "实线",
+        paddingLeft: "左边距",
+        imageDeleted: "已删除图片！",
+        average: "平均值",
+        lineChart: "折线图",
+        dragFieldHere: "拖拽字段至此处",
+        sort: "排序",
+        dataTable: "数据表格",
+        text: "文本",
+        noComponents: "暂无组件",
+        maxValue: "最大值",
+        minValue: "最小值",
+        noComponentConfig: "未找到对应的组件配置",
+        noCanvasElement: "未找到画布元素",
+        noCanvasId: "未获取到目标画布 ID",
+        noComponentInfo: "未获取到组件信息",
+        style: "样式",
+        sum: "求和",
+        aggregateMethod: "汇总方式",
+        dottedLine: "点线",
+        empty: "空",
+        lineWidth: "线宽",
+        background: "背景",
+        backgroundImage: "背景图片",
+        customComponents: "自定义组件",
+        dashedLine: "虚线",
+        border: "边框",
+        descending: "降序",
+        previewImage: "预览图片",
+        color: "颜色",
+        // 从 config 文件中提取的多语言
+        title: "标题",
+        dimension: "维度",
+        metric: "指标",
+        buttonContent: "按钮内容",
+        triggerMode: "触发方式",
+        click: "单击",
+        doubleClick: "双击",
+        action: "行为",
+        jumpSheet: "跳转子沙盘",
+        jumpLink: "跳转超链接",
+        openFile: "打开文件",
+        sheet: "沙盘",
+        linkMode: "跳转方式",
+        newTabOpen: "新标签页打开",
+        currentTabOpen: "当前页打开",
+        linkAddress: "链接地址",
+        pleaseEnterCompleteUrl: "请输入完整的URL地址",
+        uploadFile: "上传文件",
+        propertiesStyle: "样式",
+        interactive: "交互",
+        dataConfig: "数据",
+      },
+      tips: {
+        noComponent: "暂无可用组件",
+      },
     },
   },
 };

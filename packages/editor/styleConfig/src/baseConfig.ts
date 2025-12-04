@@ -4,10 +4,13 @@
  * @Description:
  */
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 const options = ref({});
 
 const padding = ref({
-  name: "内边距",
+  name: t("bi.editor.fields.padding"),
   id: "padding",
   rule: [
     {
@@ -16,7 +19,7 @@ const padding = ref({
         controlsPosition: "right",
       },
       field: "paddingTop",
-      title: "上边距",
+      title: t("bi.editor.fields.paddingTop"),
       value: "0",
     },
     {
@@ -25,7 +28,7 @@ const padding = ref({
         controlsPosition: "right",
       },
       field: "paddingTop",
-      title: "下边距",
+      title: t("bi.editor.fields.paddingBottom"),
       value: "0",
     },
     {
@@ -34,7 +37,7 @@ const padding = ref({
         controlsPosition: "right",
       },
       field: "paddingTop",
-      title: "右边距",
+      title: t("bi.editor.fields.paddingRight"),
       value: "0",
     },
     {
@@ -43,19 +46,19 @@ const padding = ref({
         controlsPosition: "right",
       },
       field: "paddingTop",
-      title: "左边距",
+      title: t("bi.editor.fields.paddingLeft"),
       value: "0",
     },
   ],
 });
 const border = ref({
-  name: "边框",
+  name: t("bi.editor.fields.border"),
   id: "border",
   rule: [
     {
       type: "colorPicker",
       field: "borderColor",
-      title: "颜色",
+      title: t("bi.editor.fields.color"),
       value: "#000000",
       col: {
         span: 10,
@@ -74,7 +77,7 @@ const border = ref({
         controlsPosition: "right",
       },
       field: "borderRadio",
-      title: "圆角",
+      title: t("bi.editor.fields.borderRadius"),
       value: "0",
       col: {
         span: 14,
@@ -86,18 +89,18 @@ const border = ref({
         controlsPosition: "right",
       },
       field: "borderStyle",
-      title: "样式",
+      title: t("bi.editor.fields.style"),
       options: [
         {
-          label: "实线",
+          label: t("bi.editor.fields.solidLine"),
           value: "solid",
         },
         {
-          label: "虚线",
+          label: t("bi.editor.fields.dashedLine"),
           value: "2",
         },
         {
-          label: "点线",
+          label: t("bi.editor.fields.dottedLine"),
           value: "3",
         },
       ],
@@ -109,7 +112,7 @@ const border = ref({
     {
       type: "inputNumber",
       field: "borderWidth",
-      title: "线宽",
+      title: t("bi.editor.fields.lineWidth"),
       value: "0",
       props: {
         controlsPosition: "right",
@@ -121,7 +124,7 @@ const border = ref({
   ],
 });
 const backgroud = ref({
-  name: "背景",
+  name: t("bi.editor.fields.background"),
   id: "backgroud",
   rule: [
     {
@@ -129,15 +132,15 @@ const backgroud = ref({
       field: "backgroudType",
       options: [
         {
-          label: "颜色",
+          label: t("bi.editor.fields.color"),
           value: "color",
         },
         {
-          label: "图片",
+          label: t("bi.editor.fields.image"),
           value: "image",
         },
         {
-          label: "边框",
+          label: t("bi.editor.fields.border"),
           value: "border",
         },
       ],
@@ -220,15 +223,15 @@ const backgroud = ref({
               field: "borderStyle",
               options: [
                 {
-                  label: "实线",
+                  label: t("bi.editor.fields.solidLine"),
                   value: "solid",
                 },
                 {
-                  label: "虚线",
+                  label: t("bi.editor.fields.dashedLine"),
                   value: "2",
                 },
                 {
-                  label: "点线",
+                  label: t("bi.editor.fields.dottedLine"),
                   value: "3",
                 },
               ],

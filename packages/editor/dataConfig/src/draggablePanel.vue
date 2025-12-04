@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-11-28 15:08:34
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-12-02 18:30:49
+ * @LastEditTime: 2025-12-04 11:34:41
  * @Description: 拖拽容器组件 - 接收 vuedraggable 拖拽过来的内容
 -->
 <template>
@@ -72,7 +72,7 @@
     <!-- 空状态 -->
     <div v-if="isEmpty" class="empty-state">
       <div class="empty-content">
-        <p class="empty-text">{{ emptyText }}</p>
+        <p class="empty-text">{{ t("bi.editor.fields.dragFieldHere") }}</p>
       </div>
     </div>
   </div>
@@ -82,6 +82,9 @@
 import { ref, computed, watch, reactive } from "vue";
 import draggable from "vuedraggable";
 import { ArrowDown, Delete, Picture } from "@element-plus/icons-vue";
+import { useLocale } from "@factverse-bi/hooks";
+
+const { t } = useLocale();
 
 interface DraggableItem {
   id?: string | number;
@@ -95,7 +98,6 @@ interface Props {
     fields: DraggableItem[];
     condition: any;
   };
-  emptyText?: string;
   group: string;
   draggableOptions?: Record<string, any>;
   hasSortCondition: Boolean;
@@ -114,7 +116,6 @@ interface Emits {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  emptyText: "拖拽字段至此处",
   group: "draggableTarget",
 });
 
@@ -161,22 +162,22 @@ const handleDelete = (index: number) => {
 const sortMenu = computed(() => [
   {
     value: "sort",
-    label: "排序",
+    label: t("bi.editor.fields.sort"),
     children: [
       // 无排序
       {
         value: "none",
-        label: "空",
+        label: t("bi.editor.fields.empty"),
       },
       // 升序
       {
         value: "asc",
-        label: "升序",
+        label: t("bi.editor.fields.ascending"),
       },
       // 降序
       {
         value: "desc",
-        label: "降序",
+        label: t("bi.editor.fields.descending"),
       },
     ],
   },
@@ -184,30 +185,30 @@ const sortMenu = computed(() => [
 const aggregateMenu = computed(() => [
   {
     value: "aggregate",
-    label: "汇总方式",
+    label: t("bi.editor.fields.aggregateMethod"),
     children: [
       {
         value: "sum",
-        label: "求和",
+        label: t("bi.editor.fields.sum"),
       },
       // 平均值
       {
         value: "avg",
-        label: "平均值",
+        label: t("bi.editor.fields.average"),
       },
       // 最大值
       {
         value: "max",
-        label: "最大值",
+        label: t("bi.editor.fields.maxValue"),
       },
       // 最小值
       {
         value: "min",
-        label: "最小值",
+        label: t("bi.editor.fields.minValue"),
       },
       {
         value: "none",
-        label: "空",
+        label: t("bi.editor.fields.empty"),
       },
     ],
   },

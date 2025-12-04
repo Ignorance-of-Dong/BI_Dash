@@ -12,6 +12,7 @@
     "packages/factverse-i18n/projectCheck",
     "packages/factverse-i18n/study",
     "packages/factverse-i18n/twin",
+    "packages/locale/lang"
   ],
   "fileheader.customMade": {
     "Date": "Do not edit",

@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-09-29 14:37:35
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-24 18:23:15
+ * @LastEditTime: 2025-12-04 11:24:24
  * @Description: 仪表板编辑器主组件 - 提供画布编辑、组件拖拽、标尺显示等核心功能
 -->
 <template>
@@ -99,11 +99,10 @@ import {
   computed,
   onMounted,
   nextTick,
-  type CSSProperties,
+  type StyleValue,
   toRefs,
 } from "vue";
 import { v4 as uuidv4 } from "uuid";
-import { useNamespace } from "@factverse-bi/hooks";
 // import EditorPreview from "./components/EditorPreview.vue";
 
 // 组件导入
@@ -119,7 +118,7 @@ import { useEditorDataStore } from "@factverse-bi/store/editor";
 
 // 工具函数导入
 import { shortcutKey } from "@factverse-bi/utils/editor/keyboardShortcuts";
-import { useEmitt } from "@factverse-bi/hooks";
+import { useEmitt, useNamespace, useLocale } from "@factverse-bi/hooks";
 
 import "../style";
 
@@ -140,6 +139,7 @@ defineOptions({
 import { clone } from "ramda";
 
 const ns = useNamespace("dashboard-editor");
+const { t } = useLocale();
 
 const editorDataStore = useEditorDataStore();
 
@@ -221,7 +221,7 @@ const scrollOffset = computed<number>(() =>
  * 画布容器样式
  * 根据编辑模式和缩放比例计算画布容器的样式
  */
-const canvasContainerStyle = computed<CSSProperties>(() => {
+const canvasContainerStyle = computed<StyleValue>(() => {
   const { width, height } = canvasStyleData.value;
 
   if (editMode.value === "preview") {
@@ -456,7 +456,7 @@ const handleVerticalTickSizeUpdate = (tickSize: number): void => {
  * 从工具栏触发的恢复操作
  */
 const handleRecoverToPublished = (): void => {
-  console.log("恢复到已发布状态");
+  console.log(t("bi.editor.fields.restorePublished"));
   // TODO: 实现恢复逻辑
 };
 
@@ -477,14 +477,11 @@ onMounted(() => {
     useEmitt({
       name: "initScroll",
       callback: () => {
-        console.log("重新初始化滚动位置");
         initializeCanvasScroll();
       },
     });
-
-    console.log("仪表板编辑器初始化完成");
   } catch (error) {
-    console.error("仪表板编辑器初始化失败:", error);
+    console.error(error);
   }
 });
 

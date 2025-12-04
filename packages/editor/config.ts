@@ -2,13 +2,16 @@
  * @Author: zhangzheng
  * @Date: 2025-11-25 17:26:55
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-12-02 16:57:19
+ * @LastEditTime: 2025-12-04 14:05:41
  * @Description:
  */
 import { ref } from "vue";
+import { useLocale } from "@factverse-bi/hooks";
 import { useEditorDataStore } from "@factverse-bi/store/editor";
 
 export const useEditorStyleConfig = (formchange, componentItem) => {
+  const { t } = useLocale();
+
   const editorDataStore = useEditorDataStore();
   // if (!editorDataStore.spaces) return;
   // const backgroundUrl =
@@ -16,7 +19,7 @@ export const useEditorStyleConfig = (formchange, componentItem) => {
 
   const backgroundUrl = "";
   const picture = ref({
-    name: "背景图片",
+    name: t("bi.editor.fields.backgroundImage"),
     id: "picture",
     rule: [
       {

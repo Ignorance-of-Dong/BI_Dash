@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-11-19 11:54:06
  * @Description: 图片上传和预览组件（原生实现）
- * @LastEditTime: 2025-11-25 18:36:48
+ * @LastEditTime: 2025-12-04 11:35:28
  * @LastEditors: zhangzheng
 -->
 <template>
@@ -48,7 +48,7 @@
             />
           </svg>
         </div>
-        <div class="upload-text">点击选择图片上传</div>
+        <div class="upload-text">{{ t("bi.editor.fields.previewImage") }}</div>
         <div class="upload-tip">
           支持 {{ acceptText }} 格式，文件大小不超过 {{ maxSizeMB }}MB
           <span v-if="!uploadAction">（本地预览模式）</span>
@@ -70,6 +70,8 @@
 <script setup lang="ts">
 import { ref, computed, watch, onUnmounted, nextTick } from "vue";
 import { ElMessage } from "element-plus";
+import { useLocale } from "@factverse-bi/hooks";
+const { t } = useLocale();
 
 interface Props {
   uploadAction?: string;
@@ -140,7 +142,10 @@ const validateFile = (file: File): boolean => {
   // 校验文件大小
   const maxSize = props.maxSize * 1024 * 1024; // 转换为字节
   if (file.size > maxSize) {
-    showMessage(`图片大小不能超过 ${props.maxSize}MB！`, "error");
+    showMessage(
+      `${t("bi.editor.fields.image")}大小不能超过 ${props.maxSize}MB！`,
+      "error"
+    );
     return false;
   }
 
@@ -172,7 +177,7 @@ const handleLocalPreview = async (file: File) => {
     await nextTick();
     emit("update:modelValue", blobUrl);
     emit("change", blobUrl);
-    showMessage("图片加载成功！", "success");
+    showMessage(t("bi.editor.fields.imageLoadSuccess"), "success");
   } else {
     // 使用 Base64
     const reader = new FileReader();
@@ -182,10 +187,10 @@ const handleLocalPreview = async (file: File) => {
       await nextTick();
       emit("update:modelValue", base64Url);
       emit("change", base64Url);
-      showMessage("图片加载成功！", "success");
+      showMessage(t("bi.editor.fields.imageLoadSuccess"), "success");
     };
     reader.onerror = () => {
-      showMessage("图片读取失败！", "error");
+      showMessage(t("bi.editor.fields.imageReadFailed"), "error");
     };
     reader.readAsDataURL(file);
   }
@@ -220,12 +225,12 @@ const uploadToServer = (file: File) => {
           imageUrl.value = url;
           emit("update:modelValue", url);
           emit("change", url);
-          showMessage("上传成功！", "success");
+          showMessage(t("bi.editor.fields.uploadSuccess"), "success");
         } else {
-          showMessage("上传失败：服务器未返回图片地址！", "error");
+          showMessage(t("bi.editor.fields.uploadFailedNoAddress"), "error");
         }
       } catch (error) {
-        showMessage("上传失败：响应数据解析错误！", "error");
+        showMessage(t("bi.editor.fields.uploadFailedParseError"), "error");
       }
     } else {
       showMessage(`上传失败：${xhr.statusText}`, "error");
@@ -235,7 +240,7 @@ const uploadToServer = (file: File) => {
   // 监听上传错误
   xhr.addEventListener("error", () => {
     uploading.value = false;
-    showMessage("上传失败：网络错误！", "error");
+    showMessage(t("bi.editor.fields.uploadFailedNetworkError"), "error");
   });
 
   // 发送请求
@@ -259,7 +264,7 @@ const handleRemove = () => {
     imageUrl.value = "";
     emit("update:modelValue", "");
     emit("remove");
-    showMessage("已删除图片！", "success");
+    showMessage(t("bi.editor.fields.imageDeleted"), "success");
   } catch (error) {
     emit("update:modelValue", "");
     console.log(error);

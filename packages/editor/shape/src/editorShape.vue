@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-10-14 17:28:22
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-28 11:35:53
+ * @LastEditTime: 2025-12-04 11:28:20
 -->
 <template>
   <div
@@ -29,7 +29,7 @@
 <script setup lang="ts">
 import { computed, inject, ref, type ComputedRef } from "vue";
 import { useEditorDataStore } from "@factverse-bi/store/editor";
-import { useNamespace } from "@factverse-bi/hooks";
+import { useLocale, useNamespace } from "@factverse-bi/hooks";
 import handleComponentResizeByPoint from "@factverse-bi/utils/editor/componentResizeHandler";
 import {
   type ResizePointPosition,
@@ -53,6 +53,8 @@ const canvasContainerRef =
   inject<ComputedRef<HTMLDivElement>>("canvasContainerRef");
 
 const ns = useNamespace("editor-shape");
+const { t } = useLocale();
+
 defineOptions({
   name: "FbEditorShape",
 });
@@ -325,15 +327,18 @@ const handleMouseDownOnPoint = (point: ResizePointPosition, e: MouseEvent) => {
 
 const shapeInnerRef = ref<HTMLDivElement | null>(null);
 const handleInnerMouseDownOnShape = (e: MouseEvent) => {
-  console.log("我落下了");
+  console.log(t("bi.editor.fields.dropped"));
 
   editorDataStore.setCurComponent({
     component: props.element,
     index: props.index,
   });
 
-  console.log("当前点击组件", editorDataStore.curComponent);
-  console.log("当前状态：", isActive());
+  console.log(
+    t("bi.editor.fields.currentComponent"),
+    editorDataStore.curComponent
+  );
+  console.log(t("bi.editor.fields.currentStatus"), isActive());
 
   emit("componnetClick", props.element);
   e.stopPropagation();

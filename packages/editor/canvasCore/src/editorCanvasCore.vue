@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-09-29 15:57:43
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-12-03 14:23:32
+ * @LastEditTime: 2025-12-03 17:26:38
  * @Description: 编辑器画布核心组件 - 负责渲染画布和组件
 -->
 
@@ -42,6 +42,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, toRefs } from "vue";
+import type { StyleValue } from "vue";
 import { CANVAS_CONSTANTS, NEED_UNIT } from "@factverse-bi/constants/editor";
 import { useNamespace } from "@factverse-bi/hooks";
 // 样式工具函数
@@ -108,7 +109,7 @@ const canvasElementId = computed<string>(() => {
 });
 
 /** 画布样式 */
-const canvasStyle = computed<CanvasStyleObject>(() => {
+const canvasStyle = computed<StyleValue>(() => {
   const baseStyle = getCanvasStyle(canvasConfig.value, canvasId.value);
   if (editorDataStore.mode === "sandbox") {
     return {

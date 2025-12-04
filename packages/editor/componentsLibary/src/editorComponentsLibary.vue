@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-11-24 15:50:20
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-28 10:23:24
+ * @LastEditTime: 2025-12-04 11:22:29
  * @Description: 组件库 - 使用Popover展示，左侧分组，右侧分类和组件
 -->
 <template>
@@ -71,7 +71,7 @@
         <!-- 空状态 -->
         <el-empty
           v-if="!currentGroupCategories || currentGroupCategories.length === 0"
-          description="暂无组件"
+          :description="t('bi.editor.tips.noComponent')"
           :image-size="80"
         />
       </div>
@@ -83,9 +83,10 @@
 import { ref, computed, Plugin } from "vue";
 import * as biComponents from "@factverse-bi/components";
 import { Grid } from "@element-plus/icons-vue";
-import { useNamespace } from "@factverse-bi/hooks";
+import { useNamespace, useLocale } from "@factverse-bi/hooks";
 import { useEditorDataStore } from "@factverse-bi/store/editor";
 import "../style";
+const { t } = useLocale();
 
 const ns = useNamespace("editor-components-library");
 
@@ -174,7 +175,7 @@ const currentGroupCategories = computed(() => {
 
 // 处理组件点击事件
 const handleComponentClick = (component: any) => {
-  console.log("选中组件:", component);
+  console.log(t("bi.editor.fields.selectedComponent"), component);
   // 这里可以触发添加组件到画布的逻辑
 };
 </script>
