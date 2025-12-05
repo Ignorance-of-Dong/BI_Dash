@@ -8,6 +8,8 @@
     "vue": "^3.4.19"
   },
   "dependencies": {
-    "mqtt": "^5.14.1"
+    "mqtt": "^5.14.1",
+    "@vue/shared": "^3.5.22",
+    "@vueuse/core": "^9.1.0"
   }
 }

@@ -1,10 +1,16 @@
+/*
+ * @Author: zhangzheng
+ * @Date: 2025-11-24 19:24:07
+ * @LastEditors: zhangzheng
+ * @LastEditTime: 2025-12-05 10:08:44
+ * @Description:
+ */
 import findWorkspacePackages from "@pnpm/find-workspace-packages";
 import { normalizePath, projRoot } from "./paths";
 
 import type { ProjectManifest } from "@pnpm/types";
 
 export const getWorkspacePackages = () => findWorkspacePackages(projRoot);
-
 export const getWorkspaceNames = async (dir = projRoot) => {
   const pkgs = await findWorkspacePackages(projRoot);
   return pkgs

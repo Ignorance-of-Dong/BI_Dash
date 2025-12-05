@@ -7,6 +7,10 @@
   "peerDependencies": {
     "vue": "^3.4.19",
     "@wangeditor/editor-for-vue": "^5.1.12",
-    "@wangeditor/editor": "^5.1.23"
+    "@wangeditor/editor": "^5.1.23",
+    "echarts": "^6.0.0",
+    "echarts-gl": "^2.0.9",
+    "echarts-liquidfill": "^3.1.0",
+    "vue-echarts": "^8.0.1"
   }
 }

@@ -2,7 +2,7 @@
  * @Author: xiaowei
  * @Date: 2025-10-31 16:01:07
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-11-28 10:04:46
+ * @LastEditTime: 2025-12-05 11:57:25
  * @Description: 文本组件 Typings
  */
 
@@ -39,6 +39,13 @@ export const textProps = buildProps({
   editing: {
     type: Boolean,
     default: false,
+  },
+  /**
+   * 编辑器内容 (v-model)
+   */
+  valueHtml: {
+    type: String,
+    default: "",
   },
 } as const);
 

@@ -11,6 +11,9 @@
     "@element-plus/icons-vue": "^2.0.6",
     "@form-create/element-ui": "^3.2.33",
     "element-plus": "2.11.7",
-    "vuedraggable": "^4.1.0"
+    "vuedraggable": "^4.1.0",
+    "pinia": "^2.0.26",
+    "ramda": "^0.32.0",
+    "uuid": "^13.0.0"
   }
 }

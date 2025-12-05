@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-10-28 10:43:51
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-12-04 14:41:02
+ * @LastEditTime: 2025-12-05 16:15:58
  * @Description: 
 -->
 <template>
@@ -57,14 +57,11 @@ import {
 } from "vue";
 import { useNamespace } from "@factverse-bi/hooks";
 import { clone } from "ramda";
-import { useThrottleFn } from "@vueuse/core";
 import { NEED_UNIT } from "@factverse-bi/constants/editor";
 import { getShapeItemStyle } from "@factverse-bi/utils/editor/styleGenerator";
 import {
   sandboxPreviewProps,
   ScaleStatus,
-  PreviewAreaStyle,
-  PreviewAreaItemStyle,
   ComponentWrapperStyle,
   ComponentStyle,
 } from "./type";
@@ -81,7 +78,7 @@ const sandboxPreviewPanelRef = ref<HTMLDivElement>();
 
 const props = defineProps(sandboxPreviewProps);
 
-const previewData = ref<any>(null);
+const previewData = ref<any>();
 
 watch(
   () => props.data,
@@ -260,10 +257,6 @@ const getShapeItemStyleForComponent = (
   } else {
     return {};
   }
-};
-
-const getComponentStyle = (_style: ComponentData["style"]): ComponentStyle => {
-  return {};
 };
 
 // 触发重新计算

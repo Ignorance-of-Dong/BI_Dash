@@ -1,3 +1,41 @@
+// Mixins and variables
 @forward 'mixins/mixins';
+@forward 'mixins/config';
+@forward 'mixins/function';
 @forward 'common/var';
 
+// Base styles
+@use "./base/image.scss";
+@use "./base/text.scss";
+
+// Dark theme
+@use "./dark/css-vars.scss";
+
+// Editor styles
+@use "./editor/canvasCore.scss";
+@use "./editor/dashboardEditor.scss";
+@use "./editor/editorComponentsLibary.scss";
+@use "./editor/editorLayout.scss";
+@use "./editor/editorRuler.scss";
+@use "./editor/editorShape.scss";
+@use "./editor/editorToolBar.scss";
+@use "./editor/sandboxEditor.scss";
+
+// Inspector styles
+@use "./inspector/button.scss";
+@use "./inspector/card.scss";
+@use "./inspector/chart.scss";
+@use "./inspector/d3-pie.scss";
+@use "./inspector/devices.scss";
+@use "./inspector/energy-efficiency.scss";
+@use "./inspector/footer.scss";
+@use "./inspector/info.scss";
+@use "./inspector/introduction.scss";
+@use "./inspector/list.scss";
+@use "./inspector/list-v2.scss";
+@use "./inspector/progress.scss";
+@use "./inspector/speed.scss";
+@use "./inspector/tab.scss";
+
+// Preview styles
+@use "./preview/sandboxPreview.scss";

@@ -6,7 +6,6 @@
   "license": "ISC",
   "exports": {
     ".": "./index.ts",
-    "../resolver": "../resolver/index.ts",
     "../utils": "../utils/index.ts",
     "./components": "../components/index.ts",
     "./components/*": "../components/*",
@@ -15,7 +14,8 @@
     "./locale": "../locale/index.ts",
     "./locale/*": "../locale/*",
     "./themes": "../themes/index.ts",
-    "./themes/*": "../themes/*"
+    "./themes/*": "../themes/*",
+    "./image/*": "../image/*"
   },
   "peerDependencies": {
     "vue": "^3.4.19"

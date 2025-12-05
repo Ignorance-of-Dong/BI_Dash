@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-11-10 15:01:40
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-12-04 14:33:14
+ * @LastEditTime: 2025-12-04 15:51:18
  * @Description: 
 -->
 <template>
@@ -36,7 +36,6 @@
 import {
   FbSandboxEditor,
   FbBaseStyleConfig,
-  componentsAboutCategory,
   FbSandboxPreview,
   FbInteractiveConfig,
   FbComponentConfig,
@@ -45,9 +44,6 @@ import { ref } from "vue";
 import DashEditorHeader from "./DashEditorHeader.vue";
 import { componentList } from "./cursorComponent/config";
 import { getComponentStyleConfig } from "@factverse-bi/editor/styleConfig/src";
-
-// componentsAboutCategory
-console.log(componentsAboutCategory);
 
 const sandboxEditorRef = ref<any>(null);
 const handlePreview = () => {

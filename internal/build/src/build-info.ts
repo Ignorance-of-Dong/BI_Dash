@@ -1,28 +1,34 @@
+/*
+ * @Author: zhangzheng
+ * @Date: 2025-11-24 19:25:27
+ * @LastEditors: zhangzheng
+ * @LastEditTime: 2025-12-04 18:54:57
+ * @Description:
+ */
 import path from "path";
-import { fvbiOutput } from "@factverse-bi/build-utils";
 import { PKG_NAME } from "@factverse-bi/build-constants";
 
-export type Module = "esm" | "cjs";
-export const modules = ["esm", "cjs"] as const;
-export const target = "es2020"; // 支持 bigint
+import type { ModuleFormat } from "rollup";
+import { fvbiOutput } from "../../build-utils/src/paths";
 
+export const modules = ["esm", "cjs"] as const;
+export type Module = (typeof modules)[number];
 export interface BuildInfo {
   module: "ESNext" | "CommonJS";
-  format: "esm" | "cjs";
-  ext: "mjs" | "js";
+  format: ModuleFormat;
+  ext: "mjs" | "cjs" | "js";
   output: {
     /** e.g: `es` */
     name: string;
-    /** e.g: `dist/factverse-bi/es` */
+    /** e.g: `dist/element-plus/es` */
     path: string;
   };
 
   bundle: {
-    /** e.g: `factverse-bi/es` */
+    /** e.g: `element-plus/es` */
     path: string;
   };
 }
-
 export const buildConfig: Record<Module, BuildInfo> = {
   esm: {
     module: "ESNext",
@@ -49,10 +55,11 @@ export const buildConfig: Record<Module, BuildInfo> = {
     },
   },
 };
-
 export const buildConfigEntries = Object.entries(
   buildConfig
 ) as BuildConfigEntries;
 
 export type BuildConfig = typeof buildConfig;
 export type BuildConfigEntries = [Module, BuildInfo][];
+
+export const target = "es2018";

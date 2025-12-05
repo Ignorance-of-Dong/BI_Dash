@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-11-10 18:58:58
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-12-01 18:03:16
+ * @LastEditTime: 2025-12-05 16:17:57
  * @Description:
  */
 
@@ -12,9 +12,7 @@ import type { SpacesType } from "@factverse-bi/store/editor/type";
 
 export const sandboxPreviewProps = buildProps({
   data: {
-    type: Object as PropType<{
-      [key: string]: SpacesType;
-    }>,
+    type: Object as PropType<SpacesType>,
     required: true,
   },
   spaceId: {

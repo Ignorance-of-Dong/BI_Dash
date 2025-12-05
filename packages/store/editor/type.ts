@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-11-07 18:13:48
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-12-03 15:52:14
+ * @LastEditTime: 2025-12-05 16:18:21
  * @Description:
  */
 
@@ -189,7 +189,7 @@ export interface EditorDataState {
   sandboxSheets: {
     [key: string]: SandboxSheet;
   };
-  spaces: SpacesType | null;
+  spaces: SpacesType;
   curSpacesId: string;
   curSheetId: string;
 }

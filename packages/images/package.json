@@ -1,10 +1,11 @@
 {
   "name": "@factverse-bi/images",
   "version": "1.0.0",
-  "description": "FactVerse BI images",
+  "description": "FactVerse BI image assets - served as static files, not bundled",
   "main": "index.ts",
   "license": "ISC",
-  "peerDependencies": {
-    "vue": "^3.4.19"
-  }
+  "files": [
+    "index.ts",
+    "inspector"
+  ]
 }

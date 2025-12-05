@@ -1,3 +1,10 @@
+/*
+ * @Author: zhangzheng
+ * @Date: 2025-12-01 16:12:13
+ * @LastEditors: zhangzheng
+ * @LastEditTime: 2025-12-05 11:38:56
+ * @Description:
+ */
 export type SpaceObjectTy = {
   attributeList: {
     property1: string;
@@ -16,6 +23,7 @@ export type SpaceObjectTy = {
   };
   name: string;
   level?: number;
+  templateId: string;
   nodeType: string;
   parent?: SpaceObjectTy;
   pid: string;

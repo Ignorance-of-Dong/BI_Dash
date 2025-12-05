@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-11-24 18:25:58
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-12-04 14:17:47
+ * @LastEditTime: 2025-12-05 11:31:50
  * @Description:
  */
 import { computed, Ref, isRef, ref, unref } from "vue";
@@ -56,8 +56,7 @@ export const buildLocaleContext = (
   };
 };
 export const useLocale = () => {
-  const lang =
-    getCookie("dcs_lang") || import.meta.env.VITE_APP_I18N_LOCALE || "zh-cn";
+  const lang = getCookie("dcs_lang") || "zh-cn";
 
   return buildLocaleContext(
     computed(() => factverseBiLocal[lang] || factverseBiLocal["zh-cn"])

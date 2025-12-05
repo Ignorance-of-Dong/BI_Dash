@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-03-11 15:55:56
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-12-03 10:36:14
+ * @LastEditTime: 2025-12-05 13:13:33
  * @Description: 
 -->
 <template>
@@ -39,8 +39,8 @@ import {
   computed,
 } from "vue";
 import { Editor, Toolbar } from "@wangeditor/editor-for-vue";
-import jp from "./locale/editJpLang.json";
-import tw from "./locale/editTwLang.json";
+import jp from "./locale/editJpLang";
+import tw from "./locale/editTwLang";
 import {
   IEditorConfig,
   IToolbarConfig,
@@ -50,8 +50,8 @@ import {
 import "@wangeditor/editor/dist/css/style.css"; // 引入 css
 
 import { textProps } from "./type";
-i18nAddResources("zh-TW", tw);
-i18nAddResources("ja", jp);
+// i18nAddResources("zh-TW", tw);
+// i18nAddResources("ja", jp);
 
 import { useI18n } from "vue-i18n";
 import { createConfig } from "@factverse-bi/utils/config";
@@ -72,9 +72,6 @@ const props = defineProps(textProps);
 // 编辑器实例，必须用 shallowRef
 const editorRef = shallowRef();
 const editor = shallowRef();
-
-// 内容 HTML
-const valueHtml = defineModel<string>("editor");
 
 const toolbarConfig: Partial<IToolbarConfig> = {
   toolbarKeys: [

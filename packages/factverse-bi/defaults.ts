@@ -6,7 +6,6 @@
  * @Description:
  */
 import { makeInstaller } from "./make-installer";
-import Components, { componentsAboutCategory } from "./components";
+import Components from "./components";
 
-export { componentsAboutCategory };
 export default makeInstaller([...Components]);

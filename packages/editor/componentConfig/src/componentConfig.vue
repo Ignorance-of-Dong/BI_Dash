@@ -2,7 +2,7 @@
  * @Author: zhangzheng
  * @Date: 2025-11-10 15:03:01
  * @LastEditors: zhangzheng
- * @LastEditTime: 2025-12-04 14:29:49
+ * @LastEditTime: 2025-12-05 17:51:46
  * @Description: 
 -->
 <template>
@@ -23,6 +23,7 @@
 </template>
 <script setup>
 import { useEditorDataStore } from "@factverse-bi/store/editor";
+import { ref } from "vue";
 import {
   FbBaseStyleConfig,
   FbInteractiveConfig,
