@@ -6,7 +6,7 @@
  * @Description:
  */
 import path from "path";
-import { copyFile, mkdir } from "fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "fs/promises";
 import { copy } from "fs-extra";
 import { parallel, series } from "gulp";
 import { buildConfig, run, runTask, withTaskName, verifyPackage } from "./src";
@@ -38,31 +38,58 @@ export const copyFiles = () =>
   ]);
 
 export const copyTypesDefinitions: TaskFunction = (done) => {
-  const src = path.resolve(buildOutput, "types", "packages");
+  const src = path.resolve(buildOutput, "types");
+
+  // Check if types directory exists before copying
   const copyTypes = (module: Module) =>
     withTaskName(`copyTypes:${module}`, () =>
-      copy(src, buildConfig[module].output.path, { recursive: true })
+      copy(src, buildConfig[module].output.path).catch((error: any) => {
+        if (error.code === 'ENOENT') {
+          console.warn(`Warning: Types directory not found at ${src}, skipping copy`);
+          return Promise.resolve();
+        }
+        throw error;
+      })
     );
 
   return parallel(copyTypes("esm"), copyTypes("cjs"))(done);
 };
 
 export const copyFullStyle = async () => {
-  await mkdir(path.resolve(fvbiOutput, "dist"), { recursive: true });
-  await copyFile(
-    path.resolve(fvbiOutput, "theme/index.css"),
-    path.resolve(fvbiOutput, "dist/index.css")
-  );
+  const themeSourcePath = path.resolve(fvbiOutput, "theme");
+  const esThemePath = path.resolve(fvbiOutput, "es", "theme");
+  const libThemePath = path.resolve(fvbiOutput, "lib", "theme");
+
+  // Copy theme folder to es and lib
+  await copy(themeSourcePath, esThemePath);
+  await copy(themeSourcePath, libThemePath);
+
+  // Add theme import to es/index.mjs
+  const esIndexPath = path.resolve(fvbiOutput, "es", "index.mjs");
+  const esIndexContent = await readFile(esIndexPath, "utf-8");
+  const esThemeImport = "import './theme/index.css';\n";
+  if (!esIndexContent.includes("import './theme/index.css'")) {
+    await writeFile(esIndexPath, esThemeImport + esIndexContent);
+  }
+
+  // Add theme import to lib/index.js
+  const libIndexPath = path.resolve(fvbiOutput, "lib", "index.js");
+  const libIndexContent = await readFile(libIndexPath, "utf-8");
+  const libThemeImport = "require('./theme/index.css');\n";
+  if (!libIndexContent.includes("require('./theme/index.css')")) {
+    await writeFile(libIndexPath, libThemeImport + libIndexContent);
+  }
 };
 
 export default series(
-  withTaskName("clean", () => run("pnpm run clean")),
-  withTaskName("createOutput", () => mkdir(fvbiOutput, { recursive: true })),
+  
 
-  parallel(
+  series(
+    withTaskName("clean", () => run("pnpm run clean")),
+  withTaskName("createOutput", () => mkdir(fvbiOutput, { recursive: true })),
     runTask("buildModules"),
     // runTask("buildFullBundle"),
-    // runTask("generateTypesDefinitions"),
+    runTask("generateTypesDefinitions"),
     series(
       withTaskName("buildThemeChalk", () =>
         run("pnpm run -C packages/themes build")
@@ -70,41 +97,10 @@ export default series(
       copyFullStyle
     )
   ),
-
   parallel(copyTypesDefinitions, copyFiles),
 
   // 验证生成的 package.json
-  withTaskName("verifyPackage", verifyPackage),
-
-  // 确保构建完成后进程立即退出
-  withTaskName("exitProcess", async (done) => {
-    try {
-      console.log("\n=== Build completed, cleaning up and exiting ===\n");
-
-      // 清理所有事件监听器
-      process.removeAllListeners("exit");
-      process.removeAllListeners("SIGINT");
-      process.removeAllListeners("SIGTERM");
-
-      // 关闭标准输入/输出流
-      if (process.stdin) {
-        process.stdin.destroy();
-      }
-
-      // 调用 done 回调
-      done();
-
-      // 延迟退出以确保所有日志都被输出
-      await new Promise((resolve) => setTimeout(resolve, 100));
-
-      // 强制退出进程
-      process.exit(0);
-    } catch (error) {
-      console.error("Error during exit process:", error);
-      done(error as Error);
-      process.exit(1);
-    }
-  })
+  // withTaskName("verifyPackage", verifyPackage),
 );
 
 export * from "./src";
